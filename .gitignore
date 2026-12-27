@@ -1,4 +1,4 @@
-# 本机私有/临时，不入公开仓
+# 本机私有/临时，不入公开仓（cred 备份 1227 已迁 %LOCALAPPDATA%\poe2-trees，路径见 scripts/cred-backup.ps1）
 __pycache__/
 _cred-backup/
 _work/

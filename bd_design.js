@@ -654,7 +654,7 @@ function routeOne(g, opts, title) {
       + (own ? '；先后照设计稿里目标的顺序（贪心逐个接入）' : `；先后${orderName()}`);
     return r;
   }
-  const s = solveIlp(g, opts.limit, opts.alts);
+  const s = solveIlp(g, opts.limit, opts.alts, opts);
   if (s.ok) {
     let order = { design: s.order_design, near: s.order_near, weight: s.order_design }[how], values;
     let note = '';
@@ -687,18 +687,21 @@ function routeOne(g, opts, title) {
 // 调 route_solver.py：图数据（主树全部点与代价、不许借道的点已去掉）、目标（按设计稿先后）写成临时文件交给它。
 // 求解库不在、脚本报错、超时、没证明最优，都返回 { ok: false, reason }。CP-SAT 找到解但没证明最优时照样返回 ok: true、optimal: false，由上面如实写明。
 // alts＞0：另外列出几个代价在最低值附近的点集（一题多解），脚本要多花一倍时间
-function solveIlp(g, limit, alts) {
+function solveIlp(g, limit, alts, opts) {
   limit = limit > 0 ? +limit : 60;
   alts = +alts || 0;
   const nodes = {};
-  for (const id of Object.keys(g.nodes)) nodes[id] = { c: g.costOf(id) };
+  // 逐点权重（1227 用户裁定「代价相同的多种结果按逐点权重总和取最高」）：与排先后同一套类别价值（valueFns），全图逐点算，交给求解器做两阶段选解
+  const { valueOf } = valueFns(g, opts || {});
+  const w = {};
+  for (const id of Object.keys(g.nodes)) nodes[id] = { c: g.costOf(id) }, w[id] = valueOf(id);
   const arcs = [];
   for (const a of Object.keys(nodes)) for (const b of g.adj[a] || []) if (a < b && nodes[b]) arcs.push([a, b]);
   const file = path.join(os.tmpdir(), `poe2-trees-route-${process.pid}-${Date.now()}.json`);
   let r;
   // 外层再给 10 秒宽限：求解器自己按 limit 收工（列备选解时再给一份 limit），这 10 秒留给建图；脚本卡死就到这里杀掉
   try {
-    fs.writeFileSync(file, JSON.stringify(Object.assign({ root: String(g.hub), goals: g.goals.map(String), nodes, arcs },
+    fs.writeFileSync(file, JSON.stringify(Object.assign({ root: String(g.hub), goals: g.goals.map(String), nodes, arcs, w },
       g.fixed && g.fixed.size ? { fixed: [...g.fixed].map(String) } : {})), 'utf8');
     r = spawnSync('python', ['-X', 'utf8', SOLVER, file, '--limit', String(limit), ...(alts > 0 ? ['--alts', String(alts)] : [])], { encoding: 'utf8', maxBuffer: 1 << 26, timeout: (limit * (alts > 0 ? 2 : 1) + 10) * 1000, env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: '1' }) });
   } catch (e) { return { ok: false, reason: `调用求解脚本出错：${e.message}` }; }

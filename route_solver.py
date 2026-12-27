@@ -23,7 +23,10 @@ bd_design.js 在需要时调用它（把图数据、目标、代价表写成一�
 
 用法：python route_solver.py <输入 JSON> [--limit 秒] [--alts N] [--tol 比例]      输出一行 JSON
 输入：{"root": 起点, "goals": [目标，按设计稿先后], "nodes": {节点号: {"c": 代价}}, "arcs": [[a, b], …],
-      "fixed": [必选保留点，可省]}     —— fixed＝上一档已点的目标（route.keepFrom，2026-12-15 加）：
+      "fixed": [必选保留点，可省], "w": {节点号: 权重，可省}}     —— w＝逐点权重（2026-12-27 加）：
+      给了且第一阶段证明最优时，在等代价解里按「权重总和最高、序号和兜底」选唯一解（两阶段字典序，
+      用户裁定「代价相同的多种结果按逐点权重总和取最高」）；没证明最优时不做第二阶段，如实保持多解现状。
+      fixed＝上一档已点的目标（route.keepFrom，2026-12-15 加）：
       与终点一样固定选上，但代价记 0（已点过的点再经过不花钱，也不计入这次的代价合计）。
 """
 import heapq
@@ -47,7 +50,8 @@ def pick_engine():
         return "highs"
 
 
-def solve_cpsat(rows, lo, hi, c, n0, N, K, limit, alts, tol):
+def solve_cpsat(rows, lo, hi, c, n0, N, K, limit, alts, tol, w=None):
+    """w＝可选的逐点权重（长度 n0，与 free 下标对齐；None＝不做并列选解）。"""
     """同一个模型交给 CP-SAT：选点变量 0/1、流量取 0～K 的整数（约束系数本来就是整数）。
     返回 (结果, [备选解的取值向量], 版本号)。结果与 scipy 的返回同形：status 0＝证明最优，1＝有解没证明，4＝没解"""
     import types
@@ -83,6 +87,19 @@ def solve_cpsat(rows, lo, hi, c, n0, N, K, limit, alts, tol):
         res.status, res.mip_gap = 0, 0.0
     else:
         res.status, res.mip_gap = 1, 1.0
+    # 并列选解（1227 用户裁定「代价相同的多种结果按逐点权重总和取最高」的两阶段字典序收口）：
+    # 第一阶段证明最优后，把总代价钉在 z*，第二阶段在等代价解里最大化「权重总和×大权重 − 序号和」——
+    # 权重总和定高低、序号和兜底并列，使最优解唯一；解唯一则无论并行搜索走哪条路径，返回的都是同一个。
+    # 仅第一阶段证明最优（OPTIMAL）才做第二阶段；没证明时 best 可能随运行漂移，做第二阶段也保不了复现，如实保持原状。
+    if w is not None and st == cp_model.OPTIMAL and alts == 0:
+        BIGW = n0 * (n0 + 1) // 2 + 1          # 权重差 1 的影响必须盖过序号和的最大可能差
+        m.Add(sum(obj[i] * vs[i] for i in range(n0)) <= int(round(best)))
+        m.ClearObjective()
+        m.Maximize(sum((int(round(w[i] * SCALE)) * BIGW - (i + 1)) * vs[i] for i in range(n0)))
+        solver.parameters.max_time_in_seconds = max(1.0, float(limit) - (time.time() - t0))
+        st2 = solver.Solve(m)
+        if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            res.x = np.array([solver.Value(v) for v in vs])
     alts_out = []
     if alts > 0:                                   # 一题多解：代价钉在最低值×(1＋tol) 以内，逐个排除已找到的解
         m.Add(sum(obj[i] * vs[i] for i in range(n0)) <= int(round(best * (1 + tol))))
@@ -99,7 +116,7 @@ def solve_cpsat(rows, lo, hi, c, n0, N, K, limit, alts, tol):
     return res, alts_out, ortools.__version__
 
 
-def solve(G, limit, alts=0, tol=0.01):
+def solve(G, limit, alts=0, tol=0.01, w=None):
     import numpy as np
     import scipy
     from scipy.optimize import Bounds, LinearConstraint, milp
@@ -203,11 +220,13 @@ def solve(G, limit, alts=0, tol=0.01):
     rows, lo, hi = rows[:r], lo[:r], hi[:r]
     from scipy.sparse import csr_matrix
     rows = csr_matrix(rows)
+    wmap = G.get("w") or {}                    # 逐点权重（1227 并列选解用；缺省＝不选解，保持旧行为）
+    w = [float(wmap.get(v, 0.0)) for v in free] if wmap else None
     engine = pick_engine()
     alternatives, eng_info = [], {}
     t_model = time.time()
     if engine == "cpsat":
-        res, alternatives, ver = solve_cpsat(rows, lo, hi, c, n0, N, K, limit, alts, tol)
+        res, alternatives, ver = solve_cpsat(rows, lo, hi, c, n0, N, K, limit, alts, tol, w=w)
         solver_name = "OR-Tools CP-SAT %s" % ver
     else:
         res = milp(c, constraints=LinearConstraint(rows, lo, hi), integrality=np.concatenate([np.ones(n0), np.zeros(2 * len(edges))]),

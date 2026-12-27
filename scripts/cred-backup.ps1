@@ -6,7 +6,7 @@
 # Note: restore ONLY while Chrome is fully closed, otherwise the leveldb may corrupt.
 
 $src = "$env:LOCALAPPDATA\Google\Chrome\DebugProfile\Default\IndexedDB\file__0.indexeddb.leveldb"
-$dst = "D:\agent-workspace\002-tools\poe2-trees\_cred-backup\file__0.indexeddb.leveldb"
+$dst = "$env:LOCALAPPDATA\poe2-trees\cred-backup\file__0.indexeddb.leveldb"
 
 if ($args.Count -lt 1) { Write-Host "usage: cred-backup.ps1 backup|restore"; exit 1 }
 $mode = $args[0]
