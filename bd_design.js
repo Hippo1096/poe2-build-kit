@@ -45,9 +45,9 @@
  *         要贪心自带的先后（照目标先后逐个接入）加 --order design。
  *         求解库不在、求解报错、超过时限（默认 60 秒，`--limit` 可改）都会退回贪心，并在输出里写明「这次退回了贪心」和原因。
  *         `--expand` 开**路线旁高价值点拓展**（1227 用户定，algorithms/route-expand.js）：旁点 ≤2 步逐点判定「多花 k 个点值不值」
- *         （判据＝端点权重 1÷代价 > k，中间点只当通路不计入），值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点。
- *         默认关（1227 用户令回退）：代价表是相对刻度（基线 1＝无关小点，有用的类别都 <1），现行门槛等于「不是垃圾就收」，
- *         骑士侍从稿实测 106→209 点，不是高价值点；判据重定（参照物与点数预算）前不开。
+ *         （判据＝端点权重 1÷代价 > k × 原路线非目标点权重平均——参照物是「走一步的代价」即机会成本，1227 用户定；中间点只当通路不计入），
+ *         值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点。
+ *         默认关，`--expand` 才开（1227 用户令：早先拿无关小点当参照，等于「不是垃圾就收」，骑士侍从稿 106→209 点；收少数才正常）。
  *         升华段的点集仍用贪心（它是一小组点，图很小），先后同主树。
  *         不带 --write 只预览；带 --write 把算出的顺序写回设计稿，接着校验、导出。
  *     node bd_design.js build <设计稿.json> [--out 目录或文件.build]
@@ -653,18 +653,18 @@ function routeOne(g, opts, title) {
     return { order: w.order, values: how === 'near' ? undefined : values };
   };
   // 路线旁高价值点拓展（1227 用户定，algorithms/route-expand.js）：点集定了之后，在原路线旁 ≤2 步逐点判定
-  // 「多花 k 个点值不值」（端点权重 1÷代价 > k，判据由代价表派生），值得的整条并入点集当新支路，
+  // 「多花 k 个点值不值」（端点权重 1÷代价 > k × 原路线非目标点权重平均，参照物＝走一步的代价），值得的整条并入点集当新支路，
   // 迭代到没有值得拓展的点；拓展后的点集与设计稿目标一起按权重重排先后（新支路与其他分支同地位）。
   const expandAfter = r0 => {
-    if (opts.expand === false || !r0.order?.length) return r0;
-    const ex = window.TreeAlgos.expandRoute(g.adj, r0.order, cost0, { hub: g.hub, blocked: g.blocked });
+    if (opts.expand !== true || !r0.order?.length) return r0;
+    const ex = window.TreeAlgos.expandRoute(g.adj, r0.order, cost0, { hub: g.hub, goals: goalsWithKept, blocked: g.blocked });
     r0.expandLines = ex.log;
     if (!ex.added.length) { r0.headExtra = '；旁点拓展：没有值得绕的点'; return r0; }
     const full = [...r0.order, ...ex.added];
     const targets = [...goalsWithKept, ...ex.added.filter(id => !goalsWithKept.includes(id))];
     const q = weigh(new Set(full), targets);
     const r2 = q ? Object.assign(shape(q.order), { values: q.values }) : r0;
-    r2.headExtra = `；顺路拓展 +${ex.added.length} 点（旁点逐点判定「多花 k 个点值不值」，新支路与其他分支同地位按权重排先后）`
+    r2.headExtra = `；顺路拓展 +${ex.added.length} 点（旁点逐点判定「多花 k 个点值不值」，参照物＝原路线非目标点权重平均；新支路与其他分支同地位按权重排先后）`
       + (q ? '' : '；⚠ 拓展后的点集排不出先后，退回拓展前的顺序');
     r2.expandLines = [...ex.log, ...ex.added.map(id => `    + ${id} ${viewOf(g.nodes[id], g.cls).name}（代价 ${g.costOf(id)}，权重 ${(g.costOf(id) > 0 ? 1 / g.costOf(id) : 0).toFixed(2)}）`)];
     return r2;
