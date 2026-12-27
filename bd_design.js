@@ -44,6 +44,8 @@
  *         `--method greedy` 用原来的贪心求点集（按目标先后逐个接入，1214 前的默认做法）；先后仍按上面的默认规则排，
  *         要贪心自带的先后（照目标先后逐个接入）加 --order design。
  *         求解库不在、求解报错、超过时限（默认 60 秒，`--limit` 可改）都会退回贪心，并在输出里写明「这次退回了贪心」和原因。
+ *         点集解出后默认做**路线旁高价值点拓展**（1227 用户定，algorithms/route-expand.js）：旁点 ≤2 步逐点判定「多花 k 个点值不值」
+ *         （判据＝新点权重和 Σ(1÷代价) > k，全部由代价表派生），值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点；`--no-expand` 关掉。
  *         升华段的点集仍用贪心（它是一小组点，图很小），先后同主树。
  *         不带 --write 只预览；带 --write 把算出的顺序写回设计稿，接着校验、导出。
  *     node bd_design.js build <设计稿.json> [--out 目录或文件.build]
@@ -135,6 +137,7 @@ function loadPageSources() {
   run(path.join(ROOT, 'algorithms', 'order-valid.js'));
   run(path.join(ROOT, 'algorithms', 'route-by-cost.js'));
   run(path.join(ROOT, 'algorithms', 'order-by-weight.js'));
+  run(path.join(ROOT, 'algorithms', 'route-expand.js'));
 }
 
 /* 主树：页面节点表＋英文名（规范树里的原文名）＋升华节点号。
@@ -636,51 +639,76 @@ function routeOne(g, opts, title) {
   // 首行里先后的叫法：按类别（默认）／原评分（对照）／照设计稿／就近先通
   const orderName = () => (how === 'weight' && opts.value === 'legacy') ? '按权重就近（原评分）' : ORDER_NAME[how];
   // 在给定点集里按权重就近重排；点集里有走不到的点就返回 null（调用方照旧退回原来的先后）
-  const weigh = set => {
+  // targets＝要按权重排先后的目标（默认设计稿目标；顺路拓展长出来的点并入后与其他分支同地位，1227 用户定）
+  const weigh = (set, targets) => {
+    targets = targets || goalsWithKept;
     const { valueOf, labelOf } = valueFns(g, opts);
     const score = how === 'near' ? () => 1 : valueOf;
-    const w = window.TreeAlgos.orderWeight(g.hub, g.adj, goalsWithKept, score, set, { blocked: g.blocked, costOf: cost0 });
-    if (w.order.length !== set.length) return null;
+    const w = window.TreeAlgos.orderWeight(g.hub, g.adj, targets, score, set, { blocked: g.blocked, costOf: cost0 });
+    if (w.order.length !== (set.size ?? set.length)) return null;   // set 可能是 Set（拓展后的点集）也可能是数组
     const values = {};
-    for (const goal of g.goals) values[goal] = labelOf(goal);
+    for (const goal of targets) values[goal] = labelOf(goal);
     return { order: w.order, values: how === 'near' ? undefined : values };
   };
+  // 路线旁高价值点拓展（1227 用户定，algorithms/route-expand.js）：点集定了之后，在原路线旁 ≤2 步逐点判定
+  // 「多花 k 个点值不值」（端点权重 1÷代价 > k，判据由代价表派生），值得的整条并入点集当新支路，
+  // 迭代到没有值得拓展的点；拓展后的点集与设计稿目标一起按权重重排先后（新支路与其他分支同地位）。
+  const expandAfter = r0 => {
+    if (opts.expand === false || !r0.order?.length) return r0;
+    const ex = window.TreeAlgos.expandRoute(g.adj, r0.order, cost0, { hub: g.hub, blocked: g.blocked });
+    r0.expandLines = ex.log;
+    if (!ex.added.length) { r0.headExtra = '；旁点拓展：没有值得绕的点'; return r0; }
+    const full = [...r0.order, ...ex.added];
+    const targets = [...goalsWithKept, ...ex.added.filter(id => !goalsWithKept.includes(id))];
+    const q = weigh(new Set(full), targets);
+    const r2 = q ? Object.assign(shape(q.order), { values: q.values }) : r0;
+    r2.headExtra = `；顺路拓展 +${ex.added.length} 点（旁点逐点判定「多花 k 个点值不值」，新支路与其他分支同地位按权重排先后）`
+      + (q ? '' : '；⚠ 拓展后的点集排不出先后，退回拓展前的顺序');
+    r2.expandLines = [...ex.log, ...ex.added.map(id => `    + ${id} ${viewOf(g.nodes[id], g.cls).name}（代价 ${g.costOf(id)}，权重 ${(g.costOf(id) > 0 ? 1 / g.costOf(id) : 0).toFixed(2)}）`)];
+    return r2;
+  };
   if (opts.method === 'greedy') {
-    const r = greedy();
     const own = how === 'design';               // --order design：保留贪心自带的先后（按目标先后逐个接入）
-    const q = own ? null : weigh(r.order);
-    if (q) Object.assign(r, { order: q.order, at: shape(q.order).at, values: q.values });
-    r.head = `[${title}] 按代价选路（贪心，--method greedy）：共 ${r.order.length} 点，代价合计 ${r.cost.toFixed(1)}`
+    const g0 = greedy();
+    const q0 = own ? null : weigh(g0.order);
+    if (q0) Object.assign(g0, { order: q0.order, values: q0.values });
+    const e = expandAfter(g0);
+    const r = Object.assign(e, { unreachable: e.unreachable || [] });
+    r.head = `[${title}] 按代价选路（贪心，--method greedy）：共 ${r.order.length} 点，代价合计 ${r.cost.toFixed(1)}${e.headExtra ? '；' + e.headExtra : ''}`
       + (own ? '；先后照设计稿里目标的顺序（贪心逐个接入）' : `；先后${orderName()}`);
     return r;
   }
   const s = solveIlp(g, opts.limit, opts.alts);
   if (s.ok) {
-    let order = { design: s.order_design, near: s.order_near, weight: s.order_design }[how], values;
-    let note = '';
+    let order = { design: s.order_design, near: s.order_near, weight: s.order_design }[how], values, note = '';
     // near 与 weight 都在 JS 侧按同一套口径重排（1216 修：near 原先直接用求解器里的就近序，还是裸跳数，与通行代价口径分叉）
     if (how === 'weight' || how === 'near') {
       const q = weigh(s.set || s.order_design);
       if (q) { order = q.order; values = q.values; }
       else note = '；点集里有走不到的点，先后退回照设计稿排';
     }
-    const r = shape(order);
+    const e = expandAfter(shape(order));
+    if (e.values !== undefined) values = e.values;
+    const r = shape(e.order);
     r.values = values;
+    r.expandLines = e.expandLines;
     r.alts = s.alternatives || [];
     r.altsInfo = { n: s.alts_limit, tol: s.alts_tol };
     // 最优分两种写法：求解器自己证明了（差距 0）／只是找到的最好解（CP-SAT 常常证不到，如实写，不冒充）
     const scope = s.restricted ? (s.model_optimal ? '仅证明候选子图最优；' : '仅搜索候选子图；') : '';
     const proof = s.optimal ? `求解器证明的最优（差距 ${s.gap}；${s.solver}）`
       : `${scope}没证明是最优（${s.solver}；下界 ${s.dual_bound == null ? '未知' : s.dual_bound.toFixed(1)}）`;
-    r.head = `[${title}] 按代价选路（整数规划，先后${orderName()}）：共 ${r.order.length} 点，代价合计 ${r.cost.toFixed(1)}；`
-      + `${proof}；求解 ${s.seconds} 秒（全图 ${s.scope.full_nodes} 点缩到 ${s.scope.sub_nodes} 点；用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒）${note}`;
+    r.head = `[${title}] 按代价选路（整数规划，先后${orderName()}）：共 ${r.order.length} 点，代价合计 ${r.cost.toFixed(1)}${e.headExtra ? '；' + e.headExtra : ''}${note}；`
+      + `${proof}；求解 ${s.seconds} 秒（全图 ${s.scope.full_nodes} 点缩到 ${s.scope.sub_nodes} 点；用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒）`;
     return r;
   }
-  const r = greedy();
   const own = how === 'design';                 // --order design：保留贪心自带的先后
-  const q = own ? null : weigh(r.order);
-  if (q) Object.assign(r, { order: q.order, at: shape(q.order).at, values: q.values });
-  r.head = `[${title}] 按代价选路：共 ${r.order.length} 点，代价合计 ${r.cost.toFixed(1)}\n  ⚠ 这次退回了贪心，原因：${s.reason}（总代价不保证最低；修好后重跑即可）`
+  const g0 = greedy();
+  const q0 = own ? null : weigh(g0.order);
+  if (q0) Object.assign(g0, { order: q0.order, values: q0.values });
+  const e = expandAfter(g0);
+  const r = Object.assign(e, { unreachable: e.unreachable || [] });
+  r.head = `[${title}] 按代价选路：共 ${r.order.length} 点，代价合计 ${r.cost.toFixed(1)}${e.headExtra ? '；' + e.headExtra : ''}\n  ⚠ 这次退回了贪心，原因：${s.reason}（总代价不保证最低；修好后重跑即可）`
     + (own ? '；先后照设计稿里目标的顺序（贪心逐个接入）' : `；先后${orderName()}（在贪心给的点集里排）`);
   return r;
 }
@@ -804,6 +832,7 @@ function routeDesign(design, ctx, errs, opts) {
     seqs.push(r.order);
     // 报告：每个目标第几点到（按权重就近时带价值：原评分的分，或按类别的类别）；代价表每条规则各吃掉哪些点（一条没命中、或兜底吃掉一大半，都说明表写偏了）
     const lines = [r.head];
+    if (r.expandLines?.length) lines.push(...r.expandLines);   // 路线旁高价值点拓展：加了谁、几轮收敛（1227 用户定）
     if (fixed.length) {
       const missing = fixed.filter(id => !r.order.includes(id));
       lines.push(`  保留上一档（keepFrom＝${route.keepFrom}）：${fixed.length} 个目标定为必选、代价记 0（这份的代价合计不含它们）`
@@ -869,6 +898,7 @@ function main() {
   const write = rest.includes('--write');                       // route 用：把算出的顺序写回设计稿
   const args = rest.filter(a => a !== '--write');
   const flag = name => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
+  const hasFlag = name => { const i = args.indexOf(name); return i >= 0 ? (args.splice(i, 1), true) : false; };
   const out = flag('--out'), atlasOut = flag('--atlas-out');
   if (cmd === 'from-build') {
     if (!args.length || !out || !/\.json$/i.test(out) || write) die('用法：node bd_design.js from-build <按档序排列的 .build 文件…> --out <新文件.json>');
@@ -928,12 +958,13 @@ function main() {
     // 按代价选路：先算并打印报告；带 --write 才写回设计稿，然后接着走下面的校验与导出
     const errs = [];
     const method = flag('--method'), orderOpt = flag('--order'), valueOpt = flag('--value'), limit = flag('--limit'), altsOpt = flag('--alts');
+    const noExpand = hasFlag('--no-expand');    // 关掉路线旁高价值点拓展（默认开，1227 用户定）
     if (altsOpt && !(/^\d+$/.test(altsOpt) && +altsOpt <= 200)) die(`--alts 要写 0～200 的整数（一题多解：另外列出几个代价在最低值附近的点集），现在是「${altsOpt}」`);
     if (valueOpt && !['legacy', 'class'].includes(valueOpt)) die(`--value 只能写 class（按类别查表，默认）或 legacy（原来的人定评分，对照用），现在是「${valueOpt}」`);
     if (method && !['greedy', 'ilp'].includes(method)) die(`--method 只能写 greedy（贪心）或 ilp（整数规划，默认），现在是「${method}」`);
     if (orderOpt && !['design', 'near', 'weight'].includes(orderOpt)) die(`--order 只能写 weight（按权重就近，默认）、design（照设计稿里目标的顺序）或 near（就近先通），现在是「${orderOpt}」`);
     if (limit && !(+limit > 0)) die(`--limit 要写一个大于 0 的秒数，现在是「${limit}」`);
-    const r = routeDesign(design, { passive, file: path.resolve(args[0]) }, errs, { method, order: orderOpt, value: valueOpt, limit, alts: altsOpt === undefined ? 0 : +altsOpt });
+    const r = routeDesign(design, { passive, file: path.resolve(args[0]) }, errs, { method, order: orderOpt, value: valueOpt, limit, alts: altsOpt === undefined ? 0 : +altsOpt, expand: !noExpand });
     if (r) r.reports.forEach(lines => console.log(lines.join('\n')));
     if (errs.length || !r) { errs.forEach(e => console.error('  ✗ ' + e)); process.exit(1); }
     if (!write) { console.log('\n（只是预览；加 --write 才写回设计稿并导出）'); return; }

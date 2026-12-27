@@ -92,7 +92,7 @@ env.POE2_TREES_ENGINE = 'highs';                      // 这里验的是旧表�
   function run(extra, tag) {
     const f = path.join(TMP, tag + '.json');
     fs.writeFileSync(f, JSON.stringify({ name: live.name, class: live.class, route: live.route, profiles: [{ name: '重算', passives: { variants: [{ history: [] }] } }] }, null, 1), 'utf8');
-    const r = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f, '--write', '--out', path.join(TMP, tag + '-BD.json'), ...(extra || [])], { encoding: 'utf8', maxBuffer: 1 << 26, env });
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f, '--write', '--no-expand', '--out', path.join(TMP, tag + '-BD.json'), ...(extra || [])], { encoding: 'utf8', maxBuffer: 1 << 26, env });
     const seq = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).profiles[0].passives.variants[0].history.map(String) : null;
     return { status: r.status, out: r.stdout + r.stderr, seq };
   }
