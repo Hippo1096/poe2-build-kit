@@ -1,0 +1,533 @@
+{
+ "name": "决斗者-世界切割者-分步",
+ "class": "Duelist",
+ "profiles": [
+  {
+   "name": "01_虎胆龙威",
+   "passives": {
+    "variants": [
+     {
+      "name": "v1",
+      "history": [
+       59779,
+       42350,
+       61438,
+       28510,
+       56910,
+       47150,
+       44836,
+       38779,
+       44605
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemRage"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      }
+     ],
+     "additional_text": "启动技｜长按进就绪姿态拿怒火；先点狂怒I再补快速攻击I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+      }
+     ],
+     "additional_text": "开荒绝对主力｜优先升级；辅助逐步补齐（快速攻击I→元素军械I→闪电协调），装备齐前别硬转旋风斩"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIntimidate",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemTireless"
+      }
+     ],
+     "additional_text": "威吓｜7级可用；爆发或清图吃力时再吼，不必常驻按"
+    }
+   ],
+   "attrs": {
+    "default": "力量"
+   },
+   "ascendancy": "Master at Arms"
+  },
+  {
+   "name": "02_摧枯拉朽",
+   "passives": {
+    "variants": [
+     {
+      "name": "v1",
+      "history": [
+       59779,
+       42350,
+       61438,
+       28510,
+       56910,
+       47150,
+       44836,
+       38779,
+       44605,
+       45969,
+       25374,
+       16168,
+       55478,
+       48006
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemRage"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      }
+     ],
+     "additional_text": "启动技｜长按进就绪姿态拿怒火；先点狂怒I再补快速攻击I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+      }
+     ],
+     "additional_text": "开荒绝对主力｜优先升级；辅助逐步补齐（快速攻击I→元素军械I→闪电协调），装备齐前别硬转旋风斩"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIntimidate",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemTireless"
+      }
+     ],
+     "additional_text": "威吓｜7级可用；爆发或清图吃力时再吼，不必常驻按"
+    }
+   ],
+   "attrs": {
+    "default": "力量"
+   },
+   "ascendancy": "Master at Arms"
+  },
+  {
+   "name": "03_后备方案",
+   "passives": {
+    "variants": [
+     {
+      "name": "v1",
+      "history": [
+       59779,
+       42350,
+       61438,
+       28510,
+       56910,
+       47150,
+       44836,
+       38779,
+       44605,
+       45969,
+       25374,
+       16168,
+       55478,
+       48006,
+       10247,
+       28370,
+       7628,
+       36170,
+       53853
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemRage"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      }
+     ],
+     "additional_text": "启动技｜长按进就绪姿态拿怒火；先点狂怒I再补快速攻击I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+      }
+     ],
+     "additional_text": "开荒绝对主力｜优先升级；辅助逐步补齐（快速攻击I→元素军械I→闪电协调），装备齐前别硬转旋风斩"
+    },
+    {
+     "id": "Metadata/Items/Gem/SkillGemCyclone",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemAncestralCall"
+      },
+      {
+       "id": "Metadata/Items/Gem/SupportGemBurgeon"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemCloseCombat"
+      }
+     ],
+     "additional_text": "23级解锁｜攻略强调需先祖召唤I+装备支撑才换主力，否则继续用充能挥砍"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+     "support_skills": [],
+     "additional_text": "灵魂技｜清怪舒适；终局再按攻略换狂怒/鲜血之捷体系"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIntimidate",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemTireless"
+      }
+     ],
+     "additional_text": "威吓｜7级可用；爆发或清图吃力时再吼，不必常驻按"
+    }
+   ],
+   "attrs": {
+    "default": "力量"
+   },
+   "ascendancy": "Master at Arms"
+  },
+  {
+   "name": "04_巨神兵器",
+   "passives": {
+    "variants": [
+     {
+      "name": "v1",
+      "history": [
+       59779,
+       42350,
+       61438,
+       28510,
+       56910,
+       47150,
+       44836,
+       38779,
+       44605,
+       45969,
+       25374,
+       16168,
+       55478,
+       48006,
+       10247,
+       28370,
+       7628,
+       36170,
+       53853,
+       14997,
+       47856,
+       32561,
+       51825,
+       47363
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemRage"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      }
+     ],
+     "additional_text": "启动技｜长按进就绪姿态拿怒火；先点狂怒I再补快速攻击I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+      }
+     ],
+     "additional_text": "开荒绝对主力｜优先升级；辅助逐步补齐（快速攻击I→元素军械I→闪电协调），装备齐前别硬转旋风斩"
+    },
+    {
+     "id": "Metadata/Items/Gem/SkillGemCyclone",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemAncestralCall"
+      },
+      {
+       "id": "Metadata/Items/Gem/SupportGemBurgeon"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemCloseCombat"
+      }
+     ],
+     "additional_text": "23级解锁｜攻略强调需先祖召唤I+装备支撑才换主力，否则继续用充能挥砍"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+     "support_skills": [],
+     "additional_text": "灵魂技｜清怪舒适；终局再按攻略换狂怒/鲜血之捷体系"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIntimidate",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemTireless"
+      }
+     ],
+     "additional_text": "威吓｜7级可用；爆发或清图吃力时再吼，不必常驻按"
+    }
+   ],
+   "attrs": {
+    "default": "力量"
+   },
+   "ascendancy": "Master at Arms"
+  },
+  {
+   "name": "05_曲刃战械",
+   "passives": {
+    "variants": [
+     {
+      "name": "v1",
+      "history": [
+       59779,
+       42350,
+       61438,
+       28510,
+       56910,
+       47150,
+       44836,
+       38779,
+       44605,
+       45969,
+       25374,
+       16168,
+       55478,
+       48006,
+       10247,
+       28370,
+       7628,
+       36170,
+       53853,
+       14997,
+       47856,
+       32561,
+       51825,
+       47363,
+       13708
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemRage"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      }
+     ],
+     "additional_text": "启动技｜长按进就绪姿态拿怒火；先点狂怒I再补快速攻击I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+      }
+     ],
+     "additional_text": "开荒绝对主力｜优先升级；辅助逐步补齐（快速攻击I→元素军械I→闪电协调），装备齐前别硬转旋风斩"
+    },
+    {
+     "id": "Metadata/Items/Gem/SkillGemCyclone",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemAncestralCall"
+      },
+      {
+       "id": "Metadata/Items/Gem/SupportGemBurgeon"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemCloseCombat"
+      }
+     ],
+     "additional_text": "23级解锁｜攻略强调需先祖召唤I+装备支撑才换主力，否则继续用充能挥砍"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+     "support_skills": [],
+     "additional_text": "灵魂技｜清怪舒适；终局再按攻略换狂怒/鲜血之捷体系"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIntimidate",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemTireless"
+      }
+     ],
+     "additional_text": "威吓｜7级可用；爆发或清图吃力时再吼，不必常驻按"
+    }
+   ],
+   "attrs": {
+    "default": "力量"
+   },
+   "ascendancy": "Master at Arms"
+  },
+  {
+   "name": "06_镇压",
+   "passives": {
+    "variants": [
+     {
+      "name": "v1",
+      "history": [
+       59779,
+       42350,
+       61438,
+       28510,
+       56910,
+       47150,
+       44836,
+       38779,
+       44605,
+       45969,
+       25374,
+       16168,
+       55478,
+       48006,
+       10247,
+       28370,
+       7628,
+       36170,
+       53853,
+       14997,
+       47856,
+       32561,
+       51825,
+       47363,
+       13708,
+       9164,
+       25513
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemRage"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      }
+     ],
+     "additional_text": "启动技｜长按进就绪姿态拿怒火；先点狂怒I再补快速攻击I"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+      }
+     ],
+     "additional_text": "开荒绝对主力｜优先升级；辅助逐步补齐（快速攻击I→元素军械I→闪电协调），装备齐前别硬转旋风斩"
+    },
+    {
+     "id": "Metadata/Items/Gem/SkillGemCyclone",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemAncestralCall"
+      },
+      {
+       "id": "Metadata/Items/Gem/SupportGemBurgeon"
+      },
+      {
+       "id": "Metadata/Items/Gems/SupportGemCloseCombat"
+      }
+     ],
+     "additional_text": "23级解锁｜攻略强调需先祖召唤I+装备支撑才换主力，否则继续用充能挥砍"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+     "support_skills": [],
+     "additional_text": "灵魂技｜清怪舒适；终局再按攻略换狂怒/鲜血之捷体系"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemIntimidate",
+     "support_skills": [
+      {
+       "id": "Metadata/Items/Gem/SupportGemTireless"
+      }
+     ],
+     "additional_text": "威吓｜7级可用；爆发或清图吃力时再吼，不必常驻按"
+    },
+    {
+     "id": "Metadata/Items/Gems/SkillGemBloodRage",
+     "support_skills": [],
+     "additional_text": "31级可用｜打Boss连段前开启拿狂怒球"
+    }
+   ],
+   "attrs": {
+    "default": "力量"
+   },
+   "ascendancy": "Master at Arms"
+  }
+ ]
+}

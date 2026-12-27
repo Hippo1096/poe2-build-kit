@@ -1,0 +1,25 @@
+{
+ "k_total": 424,
+ "n_big_categories": 14,
+ "big_sizes": [
+  62,
+  56,
+  48,
+  43,
+  37,
+  34,
+  33,
+  28,
+  16,
+  14,
+  13,
+  12,
+  12,
+  12
+ ],
+ "tail_stats": 1034,
+ "unassigned_tail": 0,
+ "nodes_categorized": 802,
+ "node_keep_mean": 0.955608776800138,
+ "node_keep_min": 0.8291770573566085
+}

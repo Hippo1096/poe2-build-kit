@@ -1,0 +1,18 @@
+# 本机私有/临时，不入公开仓
+__pycache__/
+_cred-backup/
+_work/
+out/
+*.log
+_polyform.html
+
+# 全量语料不入仓（走 Release 全量数据包）；分析脚本保留
+corpus/mobalytics/
+corpus/maxroll/
+corpus/ninja/
+
+# 个人历史备份与临时件
+user/旧版备份/
+user/tmp*.json
+user/技能tmp-分步.json
+user/atlas-route-0.5.bak.json

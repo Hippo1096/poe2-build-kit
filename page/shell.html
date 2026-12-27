@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+由 build.py 生成，不要手改。改源码后重新运行 build.py。
+源码：kernels/core.js、modules/*.js，数据来自数据真源目录 poe2-translators/store。
+-->
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;color:#ddd;font:14px/1.5 "Microsoft YaHei",sans-serif;overflow:hidden}
+  #svg{width:100%;height:100%;display:block;cursor:grab}
+  #svg:active{cursor:grabbing}
+  circle.node,path.edge{vector-effect:non-scaling-stroke}
+  circle.node{stroke:#000;stroke-width:1;cursor:pointer}
+  circle.small{fill:#3a3a3a}circle.notable{fill:#b8860b}circle.keystone{fill:#d2691e}
+  circle.mastery{fill:#3b6ea5}
+  path.edge{fill:none;stroke:#4a4030;stroke-width:1.6;pointer-events:none}
+  .wheel-art{fill:none;stroke:#514637;stroke-width:0.75;vector-effect:non-scaling-stroke;pointer-events:none}
+  .class-start{fill:#6d6255;pointer-events:none}
+  circle.match{stroke:#eaff00;stroke-width:3}
+  .focusring{pointer-events:none}
+  .chip{cursor:pointer;border:1px solid #555;border-radius:12px;padding:2px 10px;font-size:12px;user-select:none;display:inline-flex;align-items:center;gap:4px}
+  .chip:hover{border-color:#aaa}
+  .chip.on{background:#6a5acd;color:#fff;border-color:#6a5acd}
+  select.chip{background:transparent;color:inherit;cursor:pointer;width:96px;text-align:center;text-align-last:center}
+  /* 下拉不用浏览器原生外观（原生那段文字的大小不受页面控制，两个下拉会显得不一样大——1212 用户报）；箭头自己画，文字与旁边按钮同一种字 */
+  select.chip{appearance:none;-webkit-appearance:none;font-family:inherit;height:24px;padding-right:20px;
+    background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='5'><path d='M0 0l4 5 4-5z' fill='%23aaa'/></svg>") no-repeat right 7px center}
+  select.chip option{font-family:"Microsoft YaHei",sans-serif;color:#eee;background:#1b1b1b}
+  .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+  body.pkhide circle.pdot{display:none}
+  body.refund-mode .pdot{display:none}
+  body.refund-mode #sp{border-color:#ff646e!important}
+  circle.pdot{fill:#2ecc40;stroke:#fff;stroke-width:2;pointer-events:none}
+  text.seqnum{font-family:Consolas,sans-serif;font-weight:bold;pointer-events:none;paint-order:stroke;stroke:#000;stroke-width:3px}
+  circle.keyring{transform-box:fill-box;transform-origin:center;pointer-events:none}
+  @keyframes ringcw{to{transform:rotate(360deg)}}
+  @keyframes ringccw{to{transform:rotate(-360deg)}}
+  .ring0{animation:ringcw 10s linear infinite}
+  .ring1{animation:ringccw 10s linear infinite}
+  .ring2{animation:ringcw 10s linear infinite}
+  path.edge.bdpath{stroke:var(--bdc,#9a9a9a);stroke-width:3.4}   /* BD 当前档位的通路线；颜色由档位模块写在 --bdc；手动标的已点（下一条，粉色）盖过它 */
+  body:not(.pkhide):not(.refund-mode) path.edge.picked{stroke:#ff3ea5;stroke-width:4.5}
+  #bar{position:fixed;top:0;left:0;right:0;height:46px;background:#1b1b1b;border-bottom:1px solid #333;
+       display:flex;align-items:center;gap:6px;padding:0 10px;z-index:10}
+  #bar>*{flex:none;white-space:nowrap}   /* 顶栏里的按钮都不换行、不被压扁（1212 用户报按钮挤成两行）；窗口不够时由搜索框让位 */
+  #q{flex:0 1 132px;min-width:100px;width:auto;background:#0d0d0d;border:1px solid #444;color:#eee;padding:5px 8px;border-radius:4px}
+  #cnt{margin-left:auto;color:#9ab;font-size:13px}
+  #list{position:fixed;left:10px;top:52px;z-index:11;background:rgba(15,15,15,.95);border:1px solid #444;
+        border-radius:6px;max-height:45vh;overflow-y:auto;min-width:240px}
+  #list div{padding:4px 10px;cursor:pointer;font-size:13px}
+  #list div:hover{background:#2a2a3a}
+  #trpanel{position:fixed;right:0;top:46px;bottom:0;width:330px;background:rgba(18,18,18,.97);border-left:1px solid #333;
+           padding:12px;overflow-y:auto;z-index:12;font-size:13px}
+  #trpanel .trh{color:#f4a460;font-size:16px;margin:0 0 8px}
+  #trpanel .trrow{display:flex;align-items:center;gap:6px;margin:6px 0}
+  #trpanel select{background:#0d0d0d;color:#eee;border:1px solid #444;border-radius:4px;font-size:12px;max-width:170px}
+  #trpanel .trnote{color:#9ab;font-size:12px;margin:6px 0}
+  #trpanel .trwarn{color:#ff6b6b;margin:8px 0}
+  #trpanel .trph{color:#ffd27f;margin:10px 0 4px;font-weight:bold}
+  #trpanel .trstep{padding:2px 8px;cursor:pointer;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #trpanel .trstep:hover{background:#2a2a3a}
+  #trpanel .trstep.remove{color:#ff8da1}
+  /* 异界页（body 上带 tree-atlas 类）：与旧异界页相同样式 */
+  .tree-atlas path.edge{stroke:#4a4030;stroke-width:2.2}
+  .tree-atlas path.edge.seq{stroke:#ffd700;stroke-width:3}
+  body.tree-atlas:not(.pkhide) path.edge.picked{stroke:#ff3ea5 !important;stroke-width:4.5 !important}
+  circle.node.sel{stroke:#ff4040;stroke-width:4}
+  circle.node.iso{display:none}
+  path.edge.iso{display:none}
+  image.start-ico{pointer-events:none}
+  body.tree-atlas.pkhide path.edge.picked{display:none !important}
+  .tree-atlas circle.ring{vector-effect:non-scaling-stroke;pointer-events:none}
+  .tree-atlas text.seqnum{fill:#fff;font-family:Consolas,sans-serif;font-weight:bold;pointer-events:none;paint-order:stroke;stroke:#000;stroke-width:2px}
+  .tree-atlas text.seqnum.seqsub{fill:#7cc7cf}
+  .tree-atlas #sp .stghdr:hover{background:#20202a}
+  .toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:30;background:#222;color:#eee;border:1px solid #555;border-radius:6px;padding:6px 14px;font-size:13px}
+  #hint{position:fixed;left:10px;bottom:8px;color:#666;font-size:12px}
+</style>
+</head>
+<body>
+<svg id="svg" xmlns="http://www.w3.org/2000/svg"><g id="g"></g></svg>
+<div id="hint">__HINT__</div>
+<script>
+const DATA = __DATA__;
+const CONFIG = __CONFIG__;
+</script>
+__SCRIPTS__
+<script>Trees.boot(DATA, CONFIG);</script>
+</body>
+</html>

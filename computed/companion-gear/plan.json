@@ -1,0 +1,151 @@
+{
+  "name": "决斗者-充能挥砍-骑士-侍从配装",
+  "updated": "2026-12-16",
+  "price_snapshot": {
+    "date": "2026-12-15",
+    "source": "国服市集实拉；只用于本轮排序，不是实时价",
+    "median": {
+      "greentusk": {
+        "floor": 2,
+        "median": 5,
+        "currency": "C"
+      },
+      "lochtonial": {
+        "floor": 1,
+        "median": 2,
+        "currency": "E"
+      },
+      "blood_price": {
+        "floor": 4,
+        "median": 86,
+        "currency": "C"
+      },
+      "coming_calamity": {
+        "floor": 4,
+        "median": 4,
+        "currency": "C"
+      },
+      "elysium": {
+        "floor": 1,
+        "median": 1,
+        "currency": "E"
+      }
+    }
+  },
+  "metrics": {
+    "coming_calamity": {
+      "assumption": "将侍从附近敌人的元素抗性视为 0，且不考虑其他穿透/减抗",
+      "by_resistance": [
+        {
+          "resistance": 0,
+          "damage_gain": 0.0
+        },
+        {
+          "resistance": 0.3,
+          "damage_gain": 0.4285714285714286
+        },
+        {
+          "resistance": 0.5,
+          "damage_gain": 1.0
+        },
+        {
+          "resistance": 0.75,
+          "damage_gain": 3.0
+        }
+      ]
+    },
+    "blood_price": {
+      "life_reserved": 0.1,
+      "effective_life_after": 0.9,
+      "effective_damage_gain": 0.11111111111111116
+    },
+    "leer_cast": {
+      "aura_increased": 0.5,
+      "marginal_by_current_increased": [
+        {
+          "current_increased": 0,
+          "marginal_gain": 0.5
+        },
+        {
+          "current_increased": 2,
+          "marginal_gain": 0.16666666666666666
+        },
+        {
+          "current_increased": 4,
+          "marginal_gain": 0.1
+        }
+      ]
+    },
+    "galvanising_blades_upgrade": {
+      "from_more": 0.15,
+      "to_more": 0.2,
+      "relative_gain": 0.04347826086956519
+    }
+  },
+  "bundles": {
+    "earthrend_transition": {
+      "median": {},
+      "unpriced": [
+        "rare_2h",
+        "move_boots"
+      ],
+      "complete_loop": true,
+      "note": "裂地＋增强之刃 II；不为传奇前置消费"
+    },
+    "elemental_first": {
+      "median": {
+        "C": 4
+      },
+      "unpriced": [],
+      "complete_loop": true,
+      "note": "纯充能挥砍的独立元素收益；不依赖狂怒球循环"
+    },
+    "frenzy_share": {
+      "median": {
+        "C": 5,
+        "E": 2
+      },
+      "unpriced": [],
+      "complete_loop": true,
+      "note": "攻略口径：单把翠绿獠牙配合意识之缘，接近常驻狂怒球；覆盖率未实测"
+    },
+    "greentusk_only": {
+      "median": {
+        "C": 5
+      },
+      "unpriced": [],
+      "complete_loop": false,
+      "note": "只有产球链的一半，不单独宣称已解决狂怒球共享"
+    },
+    "guide_five": {
+      "median": {
+        "C": 95,
+        "E": 3
+      },
+      "unpriced": [],
+      "complete_loop": true,
+      "note": "攻略毕业五件，仅作成本与功能对照，不作为同步购买清单"
+    }
+  },
+  "decision": {
+    "opening": [
+      "earthrend_transition"
+    ],
+    "mapping_first_independent": "elemental_first",
+    "mapping_synergy": "frenzy_share",
+    "defer": [
+      "elysium",
+      "blood_price",
+      "leer_cast"
+    ],
+    "excluded": [
+      "斯瓦林：仅持盾格挡流考虑，不纳入双手剑方案"
+    ],
+    "reason": "纯充能挥砍先拿独立元素收益；狂怒球必须成组计算。极乐世界破甲与血债通用减命不优先于核心两件。"
+  },
+  "limits": [
+    "传奇精确数值、侍从AI与覆盖率未进入本地1.0规范数据库，不计算面板DPS",
+    "价格为2026-12-15快照；血债地板与中位差距大，只建议低价好词缀时考虑",
+    "翠绿獠牙只带一把；其单件不视为完整狂怒球共享方案"
+  ]
+}

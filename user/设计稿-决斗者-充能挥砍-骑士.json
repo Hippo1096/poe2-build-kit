@@ -1,0 +1,610 @@
+{
+  "name": "决斗者-充能挥砍-骑士",
+  "class": "Duelist",
+  "profiles": [
+    {
+      "name": "开荒",
+      "passives": {
+        "variants": [
+          {
+            "history": [
+              59779,
+              97,
+              14254,
+              13081,
+              44605,
+              42350,
+              61438,
+              28510,
+              56910,
+              59881,
+              54417,
+              49657,
+              58109,
+              17686,
+              43575,
+              41512,
+              14340,
+              26786,
+              64352,
+              45969,
+              25374,
+              53589,
+              48670,
+              51299,
+              11257,
+              10271,
+              58038,
+              25711,
+              35265,
+              62640,
+              13241,
+              55746,
+              61935,
+              4624,
+              49550,
+              31903,
+              37258,
+              45585,
+              17825,
+              46931,
+              23036,
+              59208,
+              28175,
+              64471,
+              8493,
+              54099,
+              4784,
+              45824,
+              9762,
+              10783,
+              38564,
+              27290,
+              2491,
+              46565
+            ]
+          }
+        ]
+      },
+      "route": {
+        "attrs": {
+          "default": "力量"
+        }
+      },
+      "ascendancy": null,
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemRage"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "启动技｜1级可用：长按进就绪姿态；第2颗1级辅助再配狂怒I+快速攻击I，只服务进姿态与手感"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+            }
+          ],
+          "additional_text": "主输出清图｜1级可用：第一颗1级辅助先切元素军械I(+20%更多元素伤)，再补闪电协调；优先冲20%品质，勿用会断感电的III"
+        },
+        {
+          "id": "Metadata/Items/Gem/SkillGemPlayerDefault2HSword",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemConcentratedEffect"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemBrutality"
+            }
+          ],
+          "additional_text": "Boss副手｜1级可用：就绪姿态100%挥砍+130%剑气震波(单体强于1级充能挥砍65%)，单/双手同效；清群仍用充能挥砍，富余辅助再配"
+        },
+        {
+          "id": "Metadata/Items/Gem/SkillGemParrySwordTwoHand",
+          "support_skills": [],
+          "additional_text": "可选功能键｜格挡反击并施加被招架，但自身会攒重度晕眩；非主输出循环，现阶段不用配辅助"
+        }
+      ]
+    },
+    {
+      "name": "侍从解锁",
+      "passives": {
+        "variants": [
+          {
+            "history": [
+              59779,
+              97,
+              14254,
+              13081,
+              44605,
+              42350,
+              61438,
+              28510,
+              56910,
+              59881,
+              54417,
+              49657,
+              58109,
+              17686,
+              43575,
+              41512,
+              14340,
+              26786,
+              64352,
+              45969,
+              25374,
+              53589,
+              48670,
+              51299,
+              11257,
+              10271,
+              58038,
+              25711,
+              35265,
+              62640,
+              13241,
+              55746,
+              61935,
+              4624,
+              49550,
+              31903,
+              37258,
+              45585,
+              17825,
+              46931,
+              23036,
+              59208,
+              28175,
+              64471,
+              8493,
+              54099,
+              4784,
+              45824,
+              9762,
+              10783,
+              38564,
+              27290,
+              2491,
+              46565,
+              63526,
+              48635,
+              21755,
+              62051,
+              17340,
+              28304,
+              19223,
+              53166,
+              26194,
+              37872,
+              37963,
+              59263,
+              43578,
+              41210,
+              47796,
+              24880,
+              27108,
+              58815,
+              37084,
+              10048,
+              52556,
+              16347,
+              52373,
+              37276
+            ]
+          }
+        ]
+      },
+      "ascendancy": {
+        "name": "Knight",
+        "goals": [
+          "尊崇导师"
+        ],
+        "history": [
+          15395,
+          52006
+        ],
+        "budget": 2
+      },
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemRage"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+            }
+          ],
+          "additional_text": "启动技｜1级可用：长按进就绪姿态；辅助只服务进姿态与手感"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemVolt"
+            }
+          ],
+          "additional_text": "主输出｜侍从解锁后：Volt优先跑图清图，Boss收益按覆盖率估算"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemAscendancySquireCompanion",
+          "support_skills": [],
+          "additional_text": "侍从｜第二章第一次试炼后：先点尊崇导师，再召唤侍从"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemEarthrend",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemGalvanisingBlades"
+            }
+          ],
+          "additional_text": "侍从技能｜第二章第一次试炼后：由侍从携带，非玩家主输出"
+        }
+      ]
+    },
+    {
+      "name": "进图过渡",
+      "passives": {
+        "variants": [
+          {
+            "history": [
+              59779,
+              97,
+              14254,
+              13081,
+              44605,
+              42350,
+              61438,
+              28510,
+              56910,
+              59881,
+              54417,
+              49657,
+              58109,
+              17686,
+              43575,
+              41512,
+              14340,
+              26786,
+              64352,
+              45969,
+              25374,
+              53589,
+              48670,
+              51299,
+              11257,
+              10271,
+              58038,
+              25711,
+              35265,
+              62640,
+              13241,
+              55746,
+              61935,
+              4624,
+              49550,
+              31903,
+              37258,
+              45585,
+              17825,
+              46931,
+              23036,
+              59208,
+              28175,
+              64471,
+              8493,
+              54099,
+              4784,
+              45824,
+              9762,
+              10783,
+              38564,
+              27290,
+              2491,
+              46565,
+              63526,
+              48635,
+              21755,
+              62051,
+              17340,
+              28304,
+              19223,
+              53166,
+              26194,
+              37872,
+              37963,
+              59263,
+              43578,
+              41210,
+              47796,
+              24880,
+              27108,
+              58815,
+              37084,
+              10048,
+              52556,
+              16347,
+              52373,
+              37276,
+              21762,
+              51561,
+              40321,
+              40121,
+              60598,
+              44424,
+              22200,
+              52028,
+              16981,
+              51921,
+              36629,
+              16725,
+              54811,
+              57703,
+              54485,
+              25482
+            ]
+          }
+        ]
+      },
+      "ascendancy": {
+        "name": "Knight",
+        "goals": [
+          "尊崇导师",
+          "战旗领主"
+        ],
+        "history": [
+          15395,
+          52006,
+          3731,
+          36189,
+          30474,
+          52121
+        ],
+        "budget": 6
+      },
+      "skills": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemRage"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemInhibitor"
+            }
+          ],
+          "additional_text": "启动技｜进图过渡：保留狂怒与快速攻击；充能抑制为有条件增益，不是启动必需"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemVolt"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemAncestralCallTwo"
+            }
+          ],
+          "additional_text": "主输出｜进图过渡：能切4级辅助后上先祖呼唤II；元素军械II替换I，勿用III"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemAscendancySquireCompanion",
+          "support_skills": [],
+          "additional_text": "侍从｜第二章第一次试炼后：先点尊崇导师，再召唤侍从"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemEarthrend",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gems/SupportGemGalvanisingBladesTwo"
+            }
+          ],
+          "additional_text": "侍从技能｜进图过渡：增强之刃II；I升II相对提升约4.35%"
+        },
+        {
+          "id": "Metadata/Items/Gem/SkillGemWarBanner",
+          "support_skills": [
+            {
+              "id": "Metadata/Items/Gem/SupportGemLivingLightningTwo"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemConduction"
+            },
+            {
+              "id": "Metadata/Items/Gem/SupportGemInnervate"
+            },
+            {
+              "id": "Metadata/Items/Gems/SupportGemLightningExposure"
+            }
+          ],
+          "additional_text": "战旗｜第三章第二次试炼后：配合卡尔古战旗；战旗本体不是主输出"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemShockAndAwe",
+          "support_skills": [],
+          "additional_text": "荣耀技能｜进图过渡：利用感电与荣耀循环；第三次升华后更稳定"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+          "support_skills": [],
+          "additional_text": "Boss准备｜进图过渡：战旗与荣耀技能后短准备，清图不必每次都按"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 2,
+  "equipment": {
+    "name": "决斗者-充能挥砍-骑士-侍从配装",
+    "updated": "2026-12-16",
+    "price_snapshot": {
+      "date": "2026-12-15",
+      "source": "国服市集实拉；只用于本轮排序，不是实时价",
+      "median": {
+        "greentusk": {
+          "floor": 2,
+          "median": 5,
+          "currency": "C"
+        },
+        "lochtonial": {
+          "floor": 1,
+          "median": 2,
+          "currency": "E"
+        },
+        "blood_price": {
+          "floor": 4,
+          "median": 86,
+          "currency": "C"
+        },
+        "coming_calamity": {
+          "floor": 4,
+          "median": 4,
+          "currency": "C"
+        },
+        "elysium": {
+          "floor": 1,
+          "median": 1,
+          "currency": "E"
+        }
+      }
+    },
+    "items": [
+      {
+        "id": "rare_2h",
+        "name": "稀有高物理点伤双手剑",
+        "slot": "main_hand",
+        "price_id": null
+      },
+      {
+        "id": "move_boots",
+        "name": "稀有移速鞋",
+        "slot": "boots",
+        "price_id": null
+      },
+      {
+        "id": "greentusk",
+        "name": "翠绿獠牙",
+        "slot": "off_hand",
+        "price_id": "greentusk",
+        "max": 1
+      },
+      {
+        "id": "lochtonial",
+        "name": "意识之缘",
+        "slot": "gloves",
+        "price_id": "lochtonial"
+      },
+      {
+        "id": "blood_price",
+        "name": "血债",
+        "slot": "helmet",
+        "price_id": "blood_price"
+      },
+      {
+        "id": "coming_calamity",
+        "name": "灵魂甲胄",
+        "slot": "body",
+        "price_id": "coming_calamity"
+      },
+      {
+        "id": "elysium",
+        "name": "极乐世界",
+        "slot": "main_hand",
+        "price_id": "elysium"
+      },
+      {
+        "id": "leer_cast",
+        "name": "Leer Cast",
+        "slot": "helmet",
+        "price_id": null
+      }
+    ],
+    "scenarios": {
+      "enemy_elemental_resistance": [
+        0,
+        0.3,
+        0.5,
+        0.75
+      ],
+      "player_increased_damage": [
+        0,
+        2,
+        4
+      ],
+      "blood_price_life_reserved": 0.1,
+      "leer_cast_increased": 0.5,
+      "galvanising_blades": {
+        "from": 0.15,
+        "to": 0.2
+      }
+    },
+    "bundles": {
+      "earthrend_transition": {
+        "items": [
+          "rare_2h",
+          "move_boots"
+        ],
+        "complete_loop": true,
+        "note": "裂地＋增强之刃 II；不为传奇前置消费"
+      },
+      "elemental_first": {
+        "items": [
+          "coming_calamity"
+        ],
+        "complete_loop": true,
+        "note": "纯充能挥砍的独立元素收益；不依赖狂怒球循环"
+      },
+      "frenzy_share": {
+        "items": [
+          "greentusk",
+          "lochtonial"
+        ],
+        "complete_loop": true,
+        "note": "攻略口径：单把翠绿獠牙配合意识之缘，接近常驻狂怒球；覆盖率未实测"
+      },
+      "greentusk_only": {
+        "items": [
+          "greentusk"
+        ],
+        "complete_loop": false,
+        "note": "只有产球链的一半，不单独宣称已解决狂怒球共享"
+      },
+      "guide_five": {
+        "items": [
+          "elysium",
+          "greentusk",
+          "lochtonial",
+          "blood_price",
+          "coming_calamity"
+        ],
+        "complete_loop": true,
+        "note": "攻略毕业五件，仅作成本与功能对照，不作为同步购买清单"
+      }
+    }
+  }
+}

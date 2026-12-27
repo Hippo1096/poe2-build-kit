@@ -1,0 +1,71 @@
+{
+ "1": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemRage"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+    }
+   ],
+   "additional_text": "启动技｜1级可用：长按进就绪姿态；辅助狂怒I+快速攻击I，只服务进姿态与手感"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemLightningInfusion"
+    }
+   ],
+   "additional_text": "主输出清图｜1级可用：辅助元素军械I+闪电协调；优先冲20%品质，勿用会断感电的III"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemPlayerDefault2HSword",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemBrutality"
+    }
+   ],
+   "additional_text": "Boss副手｜1级可用：就绪姿态100%挥砍+130%剑气震波(单体强于1级充能挥砍65%)，单/双手同效；清群仍用充能挥砍"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemParrySwordTwoHand",
+   "support_skills": [],
+   "additional_text": "可选功能键｜格挡反击并施加被招架，但自身会攒重度晕眩；非主输出循环，现阶段不用配辅助"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemAscendancySquireCompanion",
+   "support_skills": [],
+   "additional_text": "侍从｜第二章第一次试炼选骑士并点出尊崇导师后召唤；此为升华技能，无需用技能石切"
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemEarthrend",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemGalvanisingBlades"
+    }
+   ],
+   "additional_text": "裂地斩｜4级技能石即可切(需求7级/力敏各50)：试炼前人物可自用，试炼后配侍从主力；辅助电光之刃I，II阶等能切再换"
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemWarBanner",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistence"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemGloriousCarnage"
+    }
+   ],
+   "additional_text": "战旗｜保留30精魂常驻：激活后攻击攒荣耀，攒满手动放旗(攻伤/攻速/命中光环)；辅助持续时间延长I(纯赚覆盖率)+光耀屠杀(击杀产荣耀喂放旗循环)；单旗自用继续升级无害，不学沙暴骑士锁4级口径(1222攻略口径)"
+  }
+ ]
+}

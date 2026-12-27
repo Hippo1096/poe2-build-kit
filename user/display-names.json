@@ -1,0 +1,11 @@
+{
+  "_note": "BD 档位的中文显示名，键是档位的 profile 名。从现行页面迁出的用户数据（2026-12-08）。改这里即可，不用改代码。",
+  "names": {
+    "Campaign": "开荒",
+    "Early": "过渡Early",
+    "Early Mapping": "过渡·异界初期",
+    "Mid CI": "毕业主线",
+    "Late Fire and Sand": "毕业·火沙",
+    "Late Ice and Sand": "毕业·冰沙"
+  }
+}
