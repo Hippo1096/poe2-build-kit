@@ -654,7 +654,7 @@ function routeOne(g, opts, title) {
       + (own ? '；先后照设计稿里目标的顺序（贪心逐个接入）' : `；先后${orderName()}`);
     return r;
   }
-  const s = solveIlp(g, opts.limit, opts.alts, opts);
+  const s = solveIlp(g, opts.limit, opts.alts);
   if (s.ok) {
     let order = { design: s.order_design, near: s.order_near, weight: s.order_design }[how], values;
     let note = '';
@@ -687,14 +687,18 @@ function routeOne(g, opts, title) {
 // 调 route_solver.py：图数据（主树全部点与代价、不许借道的点已去掉）、目标（按设计稿先后）写成临时文件交给它。
 // 求解库不在、脚本报错、超时、没证明最优，都返回 { ok: false, reason }。CP-SAT 找到解但没证明最优时照样返回 ok: true、optimal: false，由上面如实写明。
 // alts＞0：另外列出几个代价在最低值附近的点集（一题多解），脚本要多花一倍时间
-function solveIlp(g, limit, alts, opts) {
+function solveIlp(g, limit, alts) {
   limit = limit > 0 ? +limit : 60;
   alts = +alts || 0;
   const nodes = {};
-  // 逐点权重（1227 用户裁定「代价相同的多种结果按逐点权重总和取最高」）：与排先后同一套类别价值（valueFns），全图逐点算，交给求解器做两阶段选解
-  const { valueOf } = valueFns(g, opts || {});
+  // 逐点权重（1227 用户裁定「用同一套权重参数真源」）：等代价的几套点集里，留「便宜的点装得最多」的那套——
+  // 权重＝1÷该点代价，直接由设计稿引用的代价表派生（含 AI 判定覆盖层），不另设权重表；代价记 0 的点权重记 0
   const w = {};
-  for (const id of Object.keys(g.nodes)) nodes[id] = { c: g.costOf(id) }, w[id] = valueOf(id);
+  for (const id of Object.keys(g.nodes)) {
+    const c = g.costOf(id);
+    nodes[id] = { c };
+    w[id] = c > 0 ? 1 / c : 0;
+  }
   const arcs = [];
   for (const a of Object.keys(nodes)) for (const b of g.adj[a] || []) if (a < b && nodes[b]) arcs.push([a, b]);
   const file = path.join(os.tmpdir(), `poe2-trees-route-${process.pid}-${Date.now()}.json`);
