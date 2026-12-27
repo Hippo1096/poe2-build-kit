@@ -1,11 +1,12 @@
 // AI-Provenance: ZCode Hippo1096 [GLM-5.4] | 2026-12-27
 // 路线旁高价值点拓展（2026-12-27 用户定）：route 命令点集解出后，默认在原路线旁 ≤2 步逐点判定
 // 「多走 k 步（多花 k 个点）值不值」——判据＝端点权重 1÷代价 > k（全部由代价表派生，不新设人为参数），
-// 值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点；--no-expand 关掉。验收契约：
+// 值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点；--expand 才开，默认关
+// （1227 用户令回退：代价表是相对刻度，现行门槛等于「不是垃圾就收」，骑士侍从稿 106→209 点；判据重定前不开）。验收契约：
 //   1. 小图：1 步旁点（比基线受欢迎）值得绕；2 步端点权重不高不值得；3 步以外不进候选。
 //   2. 分叉：2 步端点够值时，中间点作为通路一起并入；已并入的点让更远候选变近（2 步降 1 步重判）后收敛。
 //   3. 同一输入重复调用结果一致。
-//   4. CLI 冒烟：骑士侍从设计稿默认跑（拓展开）退出码 0、报告写明拓展加了几个点、guard 校验过。
+//   4. CLI 冒烟：骑士侍从设计稿默认跑不带拓展；加 --expand 退出码 0、报告写明拓展加了几个点、guard 校验过。
 // 设计稿只读。用法：node tests/test_route_expand.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -43,10 +44,12 @@ const ER = globalThis.TreeAlgos.expandRoute;
   const ex = ER(adj, [2], cost, { hub: 1 });
   check('距离从原路线算：支路尖上不再继续长（6 在 3 步外）', JSON.stringify(ex.added) === '[3,5]', JSON.stringify(ex.added));
 }
-// CLI 冒烟：默认（拓展开）跑通、报告写明拓展、点数比无拓展多
+// CLI 冒烟：默认关；--expand 跑通、报告写明拓展
 {
   const f = path.join(ROOT, 'user', '设计稿-决斗者-骑士侍从.json');
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f, '--limit', '120'], { encoding: 'utf8', maxBuffer: 1 << 26, cwd: ROOT });
+  const r0 = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f], { encoding: 'utf8', maxBuffer: 1 << 26, cwd: ROOT });
+  check('CLI 冒烟：默认不带拓展', r0.status === 0 && !/顺路拓展/.test(r0.stdout + r0.stderr), (r0.stdout + r0.stderr).slice(0, 300));
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f, '--limit', '120', '--expand'], { encoding: 'utf8', maxBuffer: 1 << 26, cwd: ROOT });
   const out = r.stdout + r.stderr;
   const m = out.match(/顺路拓展 \+(\d+) 点/);
   check('CLI 冒烟：退出码 0', r.status === 0, out.slice(-300));

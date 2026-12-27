@@ -114,8 +114,8 @@ const check = (name, got, want) => {
   if (!live.route) { bad++; console.log('失败：骑士侍从设计稿里没有 route（目标与代价表），无法重算'); }
   else {
     // 甲、默认做法（整数规划）验结构：点集每次可能落在不同的等代价解上（1225 实测 5 次 3 种，代价都是 95.3），不能逐点比。
-    // 这里锁基线行为，--no-expand 关掉旁点拓展（1227 用户定拓展默认开，另有 tests/test_route_expand.js 专测）
-    const fa = copy('默认.json'), ra = run(fa, '--no-expand');
+    // 拓展默认关（1227 用户令回退，判据待重定）；开拓展的行为另有 tests/test_route_expand.js 专测
+    const fa = copy('默认.json'), ra = run(fa);
     const seq = hist(fa), liveSeq = live.profiles[0].passives.variants[0].history.map(String);
     check('默认选路跑得通、过校验', ok(fa, ra), true);
     check('已点的 40 点原样排在最前（续算不洗点）', seq.slice(0, picked.length), picked);

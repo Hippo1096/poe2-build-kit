@@ -26,7 +26,7 @@ function run(extra, env, tag, goalsIn) {
   const f = path.join(TMP, (tag || '稿') + '.json');
   const route = goalsIn ? { goals: goalsIn, costs: live.route.costs } : live.route;
   fs.writeFileSync(f, JSON.stringify({ name: live.name, class: live.class, route, profiles: [{ name: '重算', passives: { variants: [{ history: [] }] } }] }, null, 1), 'utf8');
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f, '--write', '--no-expand', '--out', path.join(TMP, (tag || '稿') + '-BD.json'), ...(extra || [])],
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'route', f, '--write', '--out', path.join(TMP, (tag || '稿') + '-BD.json'), ...(extra || [])],
     { encoding: 'utf8', maxBuffer: 1 << 26, env: env || env0 });
   const seq = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).profiles[0].passives.variants[0].history.map(String) : null;
   return { status: r.status, out: r.stdout + r.stderr, seq };

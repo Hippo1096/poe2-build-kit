@@ -44,8 +44,10 @@
  *         `--method greedy` 用原来的贪心求点集（按目标先后逐个接入，1214 前的默认做法）；先后仍按上面的默认规则排，
  *         要贪心自带的先后（照目标先后逐个接入）加 --order design。
  *         求解库不在、求解报错、超过时限（默认 60 秒，`--limit` 可改）都会退回贪心，并在输出里写明「这次退回了贪心」和原因。
- *         点集解出后默认做**路线旁高价值点拓展**（1227 用户定，algorithms/route-expand.js）：旁点 ≤2 步逐点判定「多花 k 个点值不值」
- *         （判据＝新点权重和 Σ(1÷代价) > k，全部由代价表派生），值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点；`--no-expand` 关掉。
+ *         `--expand` 开**路线旁高价值点拓展**（1227 用户定，algorithms/route-expand.js）：旁点 ≤2 步逐点判定「多花 k 个点值不值」
+ *         （判据＝端点权重 1÷代价 > k，中间点只当通路不计入），值得的整条并入点集当新支路、与其他目标同地位按权重排先后，迭代到没有值得拓展的点。
+ *         默认关（1227 用户令回退）：代价表是相对刻度（基线 1＝无关小点，有用的类别都 <1），现行门槛等于「不是垃圾就收」，
+ *         骑士侍从稿实测 106→209 点，不是高价值点；判据重定（参照物与点数预算）前不开。
  *         升华段的点集仍用贪心（它是一小组点，图很小），先后同主树。
  *         不带 --write 只预览；带 --write 把算出的顺序写回设计稿，接着校验、导出。
  *     node bd_design.js build <设计稿.json> [--out 目录或文件.build]
@@ -958,13 +960,13 @@ function main() {
     // 按代价选路：先算并打印报告；带 --write 才写回设计稿，然后接着走下面的校验与导出
     const errs = [];
     const method = flag('--method'), orderOpt = flag('--order'), valueOpt = flag('--value'), limit = flag('--limit'), altsOpt = flag('--alts');
-    const noExpand = hasFlag('--no-expand');    // 关掉路线旁高价值点拓展（默认开，1227 用户定）
+    const expand = hasFlag('--expand');    // 路线旁高价值点拓展，默认关（判据待重定，1227 用户令回退）
     if (altsOpt && !(/^\d+$/.test(altsOpt) && +altsOpt <= 200)) die(`--alts 要写 0～200 的整数（一题多解：另外列出几个代价在最低值附近的点集），现在是「${altsOpt}」`);
     if (valueOpt && !['legacy', 'class'].includes(valueOpt)) die(`--value 只能写 class（按类别查表，默认）或 legacy（原来的人定评分，对照用），现在是「${valueOpt}」`);
     if (method && !['greedy', 'ilp'].includes(method)) die(`--method 只能写 greedy（贪心）或 ilp（整数规划，默认），现在是「${method}」`);
     if (orderOpt && !['design', 'near', 'weight'].includes(orderOpt)) die(`--order 只能写 weight（按权重就近，默认）、design（照设计稿里目标的顺序）或 near（就近先通），现在是「${orderOpt}」`);
     if (limit && !(+limit > 0)) die(`--limit 要写一个大于 0 的秒数，现在是「${limit}」`);
-    const r = routeDesign(design, { passive, file: path.resolve(args[0]) }, errs, { method, order: orderOpt, value: valueOpt, limit, alts: altsOpt === undefined ? 0 : +altsOpt, expand: !noExpand });
+    const r = routeDesign(design, { passive, file: path.resolve(args[0]) }, errs, { method, order: orderOpt, value: valueOpt, limit, alts: altsOpt === undefined ? 0 : +altsOpt, expand });
     if (r) r.reports.forEach(lines => console.log(lines.join('\n')));
     if (errs.length || !r) { errs.forEach(e => console.error('  ✗ ' + e)); process.exit(1); }
     if (!write) { console.log('\n（只是预览；加 --write 才写回设计稿并导出）'); return; }
