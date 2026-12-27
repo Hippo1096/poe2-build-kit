@@ -2,7 +2,8 @@
 // 按代价选路（algorithms/route-by-cost.js）的固定样例＋真实样本。
 //   一、固定样例：小图上答案能手算的几条（走便宜的路、顺路带上后面的目标、别的职业起点不许经过、等代价时结果稳定、够不着的如实报）
 //   二、穷举对照：随机小图上，第一个目标的代价与「枚举所有简单路径」的最小值相同
-//   三、真实样本：决斗者·骑士侍从（1225 换，已点 40 点续算）——默认整数规划验结构（前 40 点不动、106 点、目标全覆盖、巨剑接上），贪心逐点对黄金样本
+//   三、真实样本：决斗者·骑士侍从（1225 换，已点 40 点续算）——整数规划验结构（前 40 点不动、106 点、目标全覆盖、巨剑接上），贪心兜底跑得通＋过校验
+//   （1227 剃刀裁定：两条贪心黄金样本逐点对比砍掉——fixture 1225 采、换代价表后必漂移，性质由 test_route_ilp 与小图确定性样例守）
 // 用法：node tests/test_route_by_cost.js
 'use strict';
 globalThis.window = globalThis;
@@ -112,20 +113,20 @@ const check = (name, got, want) => {
   const ok = (f, r) => r.status === 0 && /每步都与已点区域相邻/.test(spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'check', f], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout);
   if (!live.route) { bad++; console.log('失败：骑士侍从设计稿里没有 route（目标与代价表），无法重算'); }
   else {
-    // 甲、默认做法（整数规划）验结构：点集每次可能落在不同的等代价解上（1225 实测 5 次 3 种，代价都是 95.3），不能逐点比
-    const fa = copy('默认.json'), ra = run(fa);
+    // 甲、默认做法（整数规划）验结构：点集每次可能落在不同的等代价解上（1225 实测 5 次 3 种，代价都是 95.3），不能逐点比。
+    // 这里锁基线行为，--no-expand 关掉旁点拓展（1227 用户定拓展默认开，另有 tests/test_route_expand.js 专测）
+    const fa = copy('默认.json'), ra = run(fa, '--no-expand');
     const seq = hist(fa), liveSeq = live.profiles[0].passives.variants[0].history.map(String);
     check('默认选路跑得通、过校验', ok(fa, ra), true);
     check('已点的 40 点原样排在最前（续算不洗点）', seq.slice(0, picked.length), picked);
     check('总点数与现行稿相同（106）', seq.length, liveSeq.length);
     check('覆盖全部目标', live.route.goals.every(id => seq.includes(String(id))), true);
     check('巨剑（10048、37084）都接上了', [seq.includes('10048'), seq.includes('37084')], [true, true]);
-    // 乙、贪心照稿重算：逐点稳定，当黄金样本（fixtures/决斗者-骑士侍从-贪心108点.json）
+    // 乙、贪心兜底路径跑得通、过校验即可（1227 剃刀裁定：黄金样本逐点对比已砍——fixture 是 1225 采的，
+    // 换代价表后必然漂移、锁的是过期快照不是代码；贪心确定性由 test_route_ilp 的贪心重跑逐点相同与本文件小图确定性样例守，
+    // 「跑得通＋过校验」才是兜底路径的承载性质）
     const fb = copy('贪心.json'), rb = run(fb, '--method', 'greedy', '--order', 'design');
     check('贪心重算跑得通、过校验', ok(fb, rb), true);
-    check('贪心重算与黄金样本逐点相同（108 点）', hist(fb).join(), require('./fixtures/决斗者-骑士侍从-贪心108点.json').history.map(String).join());
-    const rb2 = run(fb, '--method', 'greedy', '--order', 'design');
-    check('贪心再跑一遍结果相同', hist(fb).join(), require('./fixtures/决斗者-骑士侍从-贪心108点.json').history.map(String).join());
     // 丙、现行稿本身连通
     const liveCheck = spawnSync(process.execPath, [path.join(ROOT, 'bd_design.js'), 'check', path.join(ROOT, 'user', '设计稿-决斗者-骑士侍从.json')], { encoding: 'utf8', maxBuffer: 1 << 26 });
     check('现行稿连通且逐步相邻', liveCheck.status === 0 && liveCheck.stdout.includes('每步都与已点区域相邻'), true);
