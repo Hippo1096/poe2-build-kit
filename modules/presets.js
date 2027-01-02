@@ -26,6 +26,24 @@ Trees.module({
     const o = document.createElement('option'); o.value = p.name; o.textContent = p.name;
     sel.appendChild(o);
   }
+  // 无分组信息时退回平铺；有 class 字段则按职业 optgroup 分组（0103）
+  const grouped = list.some(p => p.data && p.data.class);
+  if (grouped) {
+    const byCls = {};
+    for (const p of list) {
+      const k = (p.data && p.data.class) || '其他';
+      (byCls[k] = byCls[k] || []).push(p);
+    }
+    while (sel.children.length > 1) sel.removeChild(sel.children[sel.children.length - 1]);
+    for (const k of Object.keys(byCls).sort()) {
+      const g = document.createElement('optgroup'); g.label = k;
+      for (const p of byCls[k]) {
+        const o = document.createElement('option'); o.value = p.name; o.textContent = p.name;
+        g.appendChild(o);
+      }
+      sel.appendChild(g);
+    }
+  }
   sel.addEventListener('change', async () => {
     const name = sel.value;
     if (!name) return;

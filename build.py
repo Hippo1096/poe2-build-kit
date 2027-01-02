@@ -45,7 +45,7 @@ PAGES = {
         'tree': 'passive',
         'algorithms': ['order-valid', 'tree-grow', 'order-transition', 'archive-format'],
         'sources': ['bd-source-canonical', 'bd-source-maxroll'],
-        'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive', 'presets'],
+        'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive', 'presets', 'onboarding', 'picked-panel'],
         'protocol': 'bdmap-open',
         'hint': '滚轮缩放 · 拖动平移 · 单击切换已点标记（详情看鼠标悬停提示） · 回车搜索',
     },
@@ -317,7 +317,12 @@ def passive_payload(tree, builds):
     ys = [n['y'] for n in nodes.values()]
     return {'nodes': nodes, 'edges': edges, 'ascLinks': asc_links, 'classIcons': class_icons,
             'decorations': decorations, 'starts': starts,
-            'classNames': {c['name']: c.get('nameZh') or c['name'] for c in classes},
+            # 职业→可选升华（过滤 [DNT-UNUSED] 与无名项；onboarding 模块用）
+            'classAsc': [{'name': c['name'], 'zh': c.get('nameZh') or c['name'],
+                          'asc': [{'id': a['id'], 'zh': (a.get('nameZh') or a['name']).replace('[DNT-UNUSED] ', '')}
+                                  for a in c.get('ascendancies', [])
+                                  if not (a.get('nameZh') or a['name']).startswith('[DNT-UNUSED]')]}
+                         for c in classes],
             'builds': builds, 'bounds': [min(xs), min(ys), max(xs), max(ys)],
             # 升华编号 → 升华英文名（Maxroll 导出件里档位写的是编号，如 Sorceress3）；升华中文名（提示用）
             'ascNames': {a['id']: a['name'] for c in tree['classes'] for a in c.get('ascendancies', [])},
