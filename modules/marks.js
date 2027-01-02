@@ -26,7 +26,7 @@ Trees.module({
   let extraSources = [];                               // 附加来源（picked-panel 的算法序号路线）：每次渲染都拼在档位来源之后，不被覆盖
   me.setSources = list => { bdSources = list; me.markSources = bdSources.concat(extraSources); };   // 光晕来源由档位模块登记
   me.markSources = [];                                 // [{ ids: 可遍历的节点号, color, ring: 关键点要不要虚线环, num: id => 序号 }]
-  me.addExtraSource = src => { extraSources = src ? [src] : []; me.markSources = bdSources.concat(extraSources); };
+  me.addExtraSource = srcs => { extraSources = Array.isArray(srcs) ? srcs : (srcs ? [srcs] : []); me.markSources = bdSources.concat(extraSources); };
   const slotDir = (slot, n) => { const a = (-90 + slot * (360 / n)) * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; };
 
   // 三个叠加层放在节点之后、聚焦环之前（聚焦环由定位模块稍后加进来）
@@ -53,12 +53,12 @@ Trees.module({
         c.setAttribute('fill', isPick ? '#2ecc40' : src.color); c.setAttribute('fill-opacity', .85);
         c.setAttribute('stroke', isPick ? '#fff' : '#111'); c.setAttribute('stroke-width', 1.5);
         haloG.appendChild(c); haloEls.push([c, n, slot, L.length, base]);
-        if (!isPick && src.ring && (n.t === 1 || n.t === 2)) {
+        if (!isPick && src.ring && (src.ringAll || n.t === 1 || n.t === 2)) {
           const r = ctx.viewer.el('circle', { class: 'keyring ring' + (slot % 3), fill: 'none', stroke: src.color });
           r.dataset.id = id;
           ringG.appendChild(r); ringEls.push([r, n, slot, L.length, base]);
         }
-        const num = isPick ? 0 : src.num(id);
+        const num = isPick ? 0 : (src.num ? src.num(id) : 0);   // 来源可以只要环不要序号
         if (num) {
           const t = ctx.viewer.el('text', { 'text-anchor': 'middle', class: 'seqnum', fill: src.color });
           t.dataset.id = id; t.textContent = num;

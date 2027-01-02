@@ -40,8 +40,10 @@ Trees.module({
     // 规划路线连线：pkhide 会藏已点记录的线，规划线单独用 planedge 类（shell 里有不受 pkhide 影响的样式）
     const lit = e => es.has(e.dataset.a + '|' + e.dataset.b) || es.has(e.dataset.b + '|' + e.dataset.a);
     for (const e of ctx.viewer.edgeEls) e.classList.toggle('planedge', planning && lit(e));
-    ctx.marks.addExtraSource(planning && planOrder.length
-      ? { ids: planOrder, color: '#e67e22', num: id => planOrder.indexOf(id) + 1 } : null);
+    ctx.marks.addExtraSource(planning && planOrder.length ? [
+      { ids: planOrder, color: '#e67e22', num: id => planOrder.indexOf(id) + 1 },          // 序号＋路线光晕（全部）
+      { ids: [...planSet], color: '#35d0ff', ring: true, ringAll: true },                  // 必选点旋转虚线环
+    ] : null);
     ctx.marks.renderOverlays();
   };
 
