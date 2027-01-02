@@ -4,7 +4,7 @@
  * 只写两页必须不同的两项；每页一个，必须排在模块清单最前面。
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
- * 提供：tree、pickedPath
+ * 提供：tree、pickedPath、pickedPathWeighted
  * 需要：无
  * 监听：无
  * 发：无
@@ -12,7 +12,7 @@
 Trees.module({
   name: 'atlas-page',
   provides: ['page'],
-  gives: ['tree', 'pickedPath'],
+  gives: ['tree', 'pickedPath', 'pickedPathWeighted'],
   listens: [],
   emits: [],
 }, function (ctx) {
@@ -25,6 +25,11 @@ Trees.module({
     pickedPath(order, opts) {
       const last = D.plan.modes[(opts && opts.mode) || D.mode].stages.slice(-1)[0].tree;
       return TreeAlgos.growTree(order, id => D.home[id] || null, adjOf(last), { fallbackAdj: adjOf(D.edges) });
+    },
+    // 手动已点走权重贪心（异界树暂无逐点权重，全 0 → 退化为最近优先，与原行为一致）
+    pickedPathWeighted(picked, opts) {
+      const last = D.plan.modes[(opts && opts.mode) || D.mode].stages.slice(-1)[0].tree;
+      return TreeAlgos.growWeighted(picked, id => D.home[id] || null, adjOf(last), () => 0, { fallbackAdj: adjOf(D.edges) });
     }
   };
 

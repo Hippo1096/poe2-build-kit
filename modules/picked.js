@@ -7,14 +7,14 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：picked、pickedOrder、pickedEdgeSet、choices、cycleChoice、recomputePickedPath、togglePick、loadPicked、pkToggle
- * 需要：page（tree、pickedPath）；viewer（applyView、startIds、adj、byId、edgeEls）；marks（renderOverlays）；search（optional）；atlas-stages（optional）
+ * 需要：page（tree、pickedPathWeighted）；viewer（applyView、startIds、adj、byId、edgeEls）；marks（renderOverlays）；search（optional）；atlas-stages（optional）
  * 监听：node:click
  * 发：picked:change
  */
 Trees.module({
   name: 'picked',
   gives: ['picked', 'pickedOrder', 'pickedEdgeSet', 'choices', 'cycleChoice', 'recomputePickedPath', 'togglePick', 'loadPicked', 'pkToggle'],
-  inject: { page: ['tree', 'pickedPath'], viewer: ['applyView', 'startIds', 'adj', 'byId', 'edgeEls'], marks: ['renderOverlays'], search: 'optional', 'atlas-stages': 'optional' },
+  inject: { page: ['tree', 'pickedPathWeighted'], viewer: ['applyView', 'startIds', 'adj', 'byId', 'edgeEls'], marks: ['renderOverlays'], search: 'optional', 'atlas-stages': 'optional' },
   listens: ['node:click'],
   emits: ['picked:change'],
 }, function (ctx) {
@@ -25,7 +25,7 @@ Trees.module({
 
   me.recomputePickedPath = function () {
     // 起点怎么定归 page 模块：主树页取最近的职业起点，异界页取本区起点（现在看的是哪版方案由分阶段模块报）
-    me.pickedEdgeSet = ctx.page.pickedPath(me.picked, me.pickedOrder,
+    me.pickedEdgeSet = ctx.page.pickedPathWeighted(me.picked,
       { startIds: ctx.viewer.startIds, adj: ctx.viewer.adj, mode: ctx['atlas-stages'] ? ctx['atlas-stages'].mode : null });
     // 通路集合里一条边正反两个方向都记；底图上的连线只按一个固定方向记，所以要两头都问
     const lit = e => me.pickedEdgeSet.has(e.dataset.a + '|' + e.dataset.b) || me.pickedEdgeSet.has(e.dataset.b + '|' + e.dataset.a);

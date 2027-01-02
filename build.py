@@ -43,7 +43,7 @@ PAGES = {
     'BD天赋树.html': {
         'title': '天赋树',
         'tree': 'passive',
-        'algorithms': ['order-valid', 'tree-grow', 'order-transition', 'archive-format'],
+        'algorithms': ['order-valid', 'tree-grow', 'tree-grow-weighted', 'order-transition', 'archive-format'],
         'sources': ['bd-source-canonical', 'bd-source-maxroll'],
         'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive', 'presets', 'onboarding', 'picked-panel'],
         'protocol': 'bdmap-open',
@@ -52,7 +52,7 @@ PAGES = {
     '异界天赋树.html': {
         'title': '异界天赋树',
         'tree': 'atlas',
-        'algorithms': ['tree-grow', 'archive-format'],
+        'algorithms': ['tree-grow', 'tree-grow-weighted', 'archive-format'],
         'modules': ['atlas-page', 'viewer', 'marks', 'picked', 'search', 'detail', 'flyto', 'atlas-stages', 'archive'],
         'protocol': 'atlasmap-open',
         'hint': '滚轮缩放 · 拖动平移 · 单击切换已点标记（详情看鼠标悬停提示） · 回车搜索',
@@ -315,6 +315,15 @@ def passive_payload(tree, builds):
     # 初始视图按主树的范围算（升华在主树中间的洞里，不出这个范围）
     xs = [n['x'] for n in nodes.values()]
     ys = [n['y'] for n in nodes.values()]
+    # 权重＝1÷代价表类别代价（代价表-1.0：用得上的小点 0.406 最顺路 → 权重最高；
+    # 核心 0.5175、属性 0.5035、珠宝孔 0.4164、基石 1.6 最贵）。权重贪心选路用（0103 用户令「按权重贪心」）。
+    for node in nodes.values():
+        if node.get('t') == 2: w = 1 / 1.6
+        elif node.get('t') == 1: w = 1 / 0.5175
+        elif '珠宝' in (node.get('n') or ''): w = 1 / 0.4164
+        elif node.get('n') in ('力量', '敏捷', '智慧'): w = 1 / 0.5035
+        else: w = 1.0
+        node['w'] = round(w, 3)
     return {'nodes': nodes, 'edges': edges, 'ascLinks': asc_links, 'classIcons': class_icons,
             'decorations': decorations, 'starts': starts,
             # 职业→可选升华（过滤 [DNT-UNUSED] 与无名项；onboarding 模块用）
