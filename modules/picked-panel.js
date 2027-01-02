@@ -8,14 +8,14 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：active、menuToggle
- * 需要：viewer（byId、adj、startIds、applyView、edgeEls）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；class-switch（cls、asc）
+ * 需要：viewer（byId、adj、startIds、applyView、edgeEls）；picked（recomputePickedPath）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；class-switch（cls、asc）
  * 监听：node:click
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
   gives: ['active', 'menuToggle'],
-  inject: { viewer: ['byId', 'adj', 'startIds', 'applyView', 'edgeEls'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'class-switch': ['cls', 'asc'] },
+  inject: { viewer: ['byId', 'adj', 'startIds', 'applyView', 'edgeEls'], picked: ['recomputePickedPath'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'class-switch': ['cls', 'asc'] },
   listens: ['node:click'],
   emits: ['node:select'],
 }, function (ctx) {
@@ -28,7 +28,7 @@ Trees.module({
   // 样式：规划模式下按标记隐藏（bd-ui＝BD 加载类控件；rec-ui＝已点记录显示开关）与已点记录标记本体。
   // 只认显式标记，不做顶栏整体白名单——新增控件默认可见，想被规划模式藏起来就自己标 bd-ui
   const style = document.createElement('style');
-  style.textContent = 'body.planning .bd-ui,body.planning .rec-ui,body.planning .pdot,body.planning path.edge.picked{display:none!important}';
+  style.textContent = 'body.planning .bd-ui,body.planning .rec-ui,body.planning .pdot{display:none!important}';
   document.body.appendChild(style);
 
   // 规划集存取
@@ -87,7 +87,9 @@ Trees.module({
   function enter() {
     planning = true;
     me.active = true;
-    document.body.classList.add('planning');          // CSS 按标记隐藏 BD/记录控件与记录标记本体
+    document.body.classList.add('planning');          // CSS 按标记隐藏 BD/记录控件与绿点
+    // 记录路线与底图共用同一批连线元素：进入规划先摘掉记录路线类，免得底图线被误藏；退出时重画回来
+    for (const e of ctx.viewer.edgeEls) e.classList.remove('picked');
     btn.textContent = '☰规划中…';
     box.style.display = '';
     recompute(); render();
@@ -97,6 +99,7 @@ Trees.module({
     me.active = false;
     document.body.classList.remove('planning');
     for (const e of ctx.viewer.edgeEls) e.classList.remove('planedge');   // 摘掉规划连线
+    if (ctx.picked) ctx.picked.recomputePickedPath();                     // 记录路线重画回底图
     btn.textContent = '☰规划BD';
     box.style.display = 'none';
     ctx.marks.addExtraSource(null);
