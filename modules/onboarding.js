@@ -6,7 +6,7 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：onboardMenu
- * 需要：page（classAsc）；archive（loadBdText）
+ * 需要：page（classAsc）；archive（loadBdText）；viewer（adj）
  * 说明：生成的是零路线档位（bd-layers 已支持），生成后定位高亮职业起点——不预点任何节点（0103 用户令）。
  * 监听：无
  * 发：node:select
@@ -14,7 +14,7 @@
 Trees.module({
   name: 'onboarding',
   gives: ['onboardMenu'],
-  inject: { page: ['classAsc'], archive: ['loadBdText'] },
+  inject: { page: ['classAsc'], archive: ['loadBdText'], viewer: ['adj'] },
   listens: [],
   emits: ['node:select'],
 }, function (ctx) {
@@ -61,9 +61,10 @@ Trees.module({
     try {
       await ctx.archive.loadBdText(JSON.stringify(bd));
       box.style.display = 'none';
-      // 高亮并定位到本职业的通路起点：从这里开始规划
+      // 定位到本职业起点的第一个邻居（真实节点；起点 hub 不在页面节点表里，定位它会炸）
       const sid = (ctx.data.starts || {})[c.name];
-      if (sid) ctx.emit('node:select', { id: sid });
+      const near = sid ? (ctx.viewer.adj[sid] || [])[0] : undefined;
+      if (near) ctx.emit('node:select', { id: near });
     } catch (e) {
       alert(`新建 BD 失败：${e.message}`);
     }
