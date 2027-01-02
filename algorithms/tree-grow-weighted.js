@@ -48,8 +48,6 @@ TreeAlgos.growWeighted = function (pickedSet, rootOf, adj, wfn, opts) {
       chains.sort((a, b) =>
         (wfn(b[0]) - wfn(a[0])) || (a.length - b.length));
       const chain = chains[0];
-      if (opts.outOrder) for (const z of chain.slice().reverse())
-        if (!opts.outOrder.includes(z) && !(opts.skipInOrder || new Set()).has(z)) opts.outOrder.push(z);
       for (let i = 0; i < chain.length - 1; i++) {
         edges.add(chain[i] + '|' + chain[i + 1]); edges.add(chain[i + 1] + '|' + chain[i]);
         conn.add(chain[i]); rest.delete(chain[i]);
@@ -80,6 +78,27 @@ TreeAlgos.growWeighted = function (pickedSet, rootOf, adj, wfn, opts) {
       }
     }
   }
-  if (opts.outOrder && pruned) { const dead = new Set(pruned); for (let i = opts.outOrder.length - 1; i >= 0; i--) if (dead.has(opts.outOrder[i])) opts.outOrder.splice(i, 1); }
+  // outOrder＝规划点击顺序：从各簇起点沿最终路线做 DFS 的访问序。行走顺序与图上一路点过去一致，
+  // 靠近起点的必选点自然排前面；必选点与过渡点都在序里（过渡点也是要点的，只是不单独标色）。
+  if (opts.outOrder) {
+    const routeAdj = {};
+    for (const e of edges) { const [a, b] = e.split('|'); (routeAdj[a] = routeAdj[a] || []).push(b); }
+    const skip = opts.skipInOrder || new Set();
+    const seen = new Set(skip);
+    const order = [];
+    const roots = [...new Set([...pickedSet].map(id => rootOf(id)).filter(r => r !== null && r !== undefined))];
+    const stack = [];
+    for (const r of roots) for (const y of (routeAdj[r] || [])) if (!seen.has(y)) stack.push(y);
+    while (stack.length) {
+      const x = stack.pop();
+      if (seen.has(x)) continue;
+      seen.add(x);
+      if (!skip.has(x)) order.push(x);
+      const nb = routeAdj[x] || [];
+      for (let i = nb.length - 1; i >= 0; i--) if (!seen.has(nb[i])) stack.push(nb[i]);
+    }
+    opts.outOrder.length = 0;
+    opts.outOrder.push(...order);
+  }
   return edges;
 };

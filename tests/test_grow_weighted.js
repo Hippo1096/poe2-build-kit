@@ -38,6 +38,14 @@ check('同权重退化为最近优先（与 growTree 同边集）', [...edges2].
   const e3 = TreeAlgos.growWeighted(new Set(['d', 'u']), () => 'S', adj2, () => 1, { rootless: false, outOrder: order, skipInOrder: new Set(['S']), pruned });
   check('剪枝：冗余过渡点 t 被摘掉', !e3.has('t|u') && !e3.has('u|t'));
   check('剪枝：必选点 d、u 都还连通', [...e3].some(e => e.split('|').includes('d')) && [...e3].some(e => e.split('|').includes('u')));
-  check('剪枝：点击序列不含 t', !order.includes('t'));
+    check('剪枝：点击序列不含 t', !order.includes('t'));
+  check('剪枝：序列是必选点优先的行走序', order.slice(0, 2).join() === 'u,d');
+}
+{
+  // DFS 序：近起点的必选点 a 排第 1，核心 b（远支）排后面
+  const order = [];
+  TreeAlgos.growWeighted(new Set(['a', 'b']), rootOf, adj, wfn, { rootless: false, outOrder: order, skipInOrder: new Set(['S']) });
+  check('DFS 序：靠近起点的 a 是第 1 点', order[0] === 'a');
+  check('DFS 序：远支的 b 在其后', order.indexOf('b') > 0);
 }
 process.exit(fails ? 1 : 0);
