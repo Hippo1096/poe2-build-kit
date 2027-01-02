@@ -32,6 +32,8 @@ Trees.module({
     for (const e of ctx.viewer.edgeEls) e.classList.toggle('picked', lit(e));
   };
   me.togglePick = function (id) {
+    // 规划模式（picked-panel）：单击归规划必选点集合，已点记录不动
+    if (document.body.classList.contains('planning')) return;
     if (!ctx.viewer.byId[id] || ctx.viewer.byId[id].root || document.body.classList.contains('pkhide')) return;   // root＝通路锚点不可点
     if (me.picked.has(id)) { me.picked.delete(id); const k = me.pickedOrder.indexOf(id); if (k >= 0) me.pickedOrder.splice(k, 1); }
     else { me.picked.add(id); me.pickedOrder.push(id); }
@@ -75,7 +77,7 @@ Trees.module({
   };
   ctx.onReady(() => me.loadPicked());
 
-  // 顶栏「已点」开关：隐藏时底图连线照旧显示，节点只能看详情
+  // 顶栏「👁已点」开关：记录已点的显示切换（与 BD 显示配套用；规划模式下被整体隐藏，规划勾选不受它影响）
   const toggle = document.createElement('span'); toggle.id = 'pkmarktoggle'; toggle.className = 'chip';
   toggle.title = '隐藏/显示图上的已点标记（绿点与通路边），方便对照 BD 档';
   function applyPkMarks() {
@@ -85,7 +87,7 @@ Trees.module({
   }
   toggle.onclick = () => {
     localStorage.setItem(KEY_MARKS, document.body.classList.contains('pkhide') ? '1' : '0');
-    applyPkMarks(); ctx.marks.renderOverlays(); ctx.viewer.applyView();
+    applyPkMarks(); ctx.marks.renderOverlays(); ctx.search.updateCount();
   };
   applyPkMarks();
   me.pkToggle = toggle;                               // 由 search 模块插到顶栏计数之前
