@@ -42,10 +42,10 @@ check('同权重退化为最近优先（与 growTree 同边集）', [...edges2].
   check('剪枝：序列是必选点优先的行走序', order.slice(0, 2).join() === 'u,d');
 }
 {
-  // DFS 序：近起点的必选点 a 排第 1，核心 b（远支）排后面
+  // 权重贪心序：高权重核心 b 先于低权重小点 a（过渡点 S2 在 b 之前被点）
   const order = [];
   TreeAlgos.growWeighted(new Set(['a', 'b']), rootOf, adj, wfn, { rootless: false, outOrder: order, skipInOrder: new Set(['S']) });
-  check('DFS 序：靠近起点的 a 是第 1 点', order[0] === 'a');
-  check('DFS 序：远支的 b 在其后', order.indexOf('b') > 0);
+  check('权重序：b（高权重）先于 a', order.indexOf('b') < order.indexOf('a'));
+  check('权重序：过渡点 S2 在 b 前', order.indexOf('S2') < order.indexOf('b'));
 }
 process.exit(fails ? 1 : 0);

@@ -78,34 +78,29 @@ TreeAlgos.growWeighted = function (pickedSet, rootOf, adj, wfn, opts) {
       }
     }
   }
-  // outOrder＝规划点击顺序（0103 用户令二轮修正）：行走贪心——从起点出发，每轮走向「最近的未访问必选点」，
-  // 沿途经过的过渡点依次记录（也是要点的）。近的新必选点即时排进前面，全树每次改动重算。
+  // outOrder＝规划点击顺序（0103 用户令三轮定版）：从起点出发、综合所有必选点权重跑贪心——
+  // 每轮接入「权重最大的未访问必选点」（同权重比链长），沿途过渡点按点击需要依次插入。
+  // 序号＝树的生长顺序本身：改一个必选点，全树重算，顺序整体重排。
   if (opts.outOrder) {
-    const routeAdj = {};
-    for (const e of edges) { const [a, b] = e.split('|'); (routeAdj[a] = routeAdj[a] || []).push(b); }
     const skip = opts.skipInOrder || new Set();
     const order = [];
-    const done = new Set(skip);                         // 起点 anchor 等不占号
-    let frontier = [...done];                           // 当前位置（起点；走过的地方都算可达出发点）
-    const rest = new Set(pickedSet);
-    while (rest.size) {
-      // 从已走到的位置多源 BFS，找最近的未访问必选点
-      const prev = {}, q = [...frontier], seen = new Set(frontier);
-      let hit = null;
-      for (let i = 0; i < q.length && !hit; i++) {
-        const x = q[i];
-        for (const y of (routeAdj[x] || [])) {
-          if (seen.has(y)) continue;
-          seen.add(y); prev[y] = x; q.push(y);
-          if (rest.has(y)) { hit = y; break; }
+    byC.forEach((ids, root) => {
+      // 重放本簇的接入轮次（每轮的 chain 已在上面按权重选好），按点击顺序记号
+      const rest2 = new Set(ids), conn2 = new Set();
+      if (root !== null && !rest2.has(root)) conn2.add(root);
+      if (!conn2.size && opts.rootless !== false) { conn2.add(ids[0]); rest2.delete(ids[0]); }
+      while (rest2.size) {
+        let chains = chainsFrom(conn2, rest2, adj);
+        if (!chains.length && opts.fallbackAdj) chains = chainsFrom(conn2, rest2, opts.fallbackAdj);
+        if (!chains.length) break;
+        chains.sort((a, b) => (wfn(b[0]) - wfn(a[0])) || (a.length - b.length));
+        const chain = chains[0];
+        for (const x of chain.slice().reverse()) if (!skip.has(x) && !order.includes(x)) order.push(x);
+        for (let i = 0; i < chain.length - 1; i++) {
+          conn2.add(chain[i]); rest2.delete(chain[i]);
         }
       }
-      if (!hit) break;                                  // 剩余必选点不可达（孤岛），放弃
-      const chain = [hit]; let z = hit;
-      while (!seen.has(z) || frontier.includes(z)) { const p = prev[z]; if (p === undefined) break; chain.push(p); z = p; }
-      for (const x of chain.reverse()) if (!skip.has(x) && !order.includes(x)) order.push(x);
-      rest.delete(hit); frontier.push(hit);
-    }
+    });
     opts.outOrder.length = 0;
     opts.outOrder.push(...order);
   }
