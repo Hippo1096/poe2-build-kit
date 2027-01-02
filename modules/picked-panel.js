@@ -1,6 +1,6 @@
 /* AI-Provenance: ZCode Hippo1096 [07B1F500] | GLM-5.3-Flash | 2027-01-03 */
 /*
- * 模块：picked-panel —— 「我的菜单」：顶栏「☰已点」按钮开/关一个浮动清单，
+ * 模块：picked-panel —— 「规划BD」：顶栏「☰规划BD」按钮开/关一个浮动清单，
  * 列出当前已勾节点（序号＋名字＋移除），底部合计点数与「⇩导出必选点」。
  * 定位＝发 node:select（flyto/详情面板自己接）；移除＝调 picked.togglePick（与单击同一通道）。
  * 导出＝把 pickedOrder 打成任务文件（含 class/ascendancy 上下文），供外部重算分阶段路线后回填。
@@ -8,33 +8,37 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：menuToggle
- * 需要：picked（pickedOrder、choices、togglePick）；viewer（byId）；marks（addExtraSource、renderOverlays）；page（weightedOrder）；class-switch（cls、asc）
+ * 需要：picked（picked、pickedOrder、choices、togglePick）；viewer（byId）；marks（addExtraSource、renderOverlays）；page（weightedOrder）；class-switch（cls、asc）
  * 监听：picked:change
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
   gives: ['menuToggle'],
-  inject: { picked: ['pickedOrder', 'choices', 'togglePick'], viewer: ['byId'], marks: ['addExtraSource', 'renderOverlays'], page: ['weightedOrder'], 'class-switch': ['cls', 'asc'] },
+  inject: { picked: ['picked', 'pickedOrder', 'choices', 'togglePick'], viewer: ['byId'], marks: ['addExtraSource', 'renderOverlays'], page: ['weightedOrder'], 'class-switch': ['cls', 'asc'] },
   listens: ['picked:change'],
   emits: ['node:select'],
 }, function (ctx) {
   const me = {};
-  const btn = document.createElement('button'); btn.id = 'pickedPanelBtn'; btn.textContent = '☰已点';
+  const btn = document.createElement('button'); btn.id = 'pickedPanelBtn'; btn.textContent = '☰规划BD';
   const box = document.createElement('div'); box.id = 'pickedPanelBox'; box.style.display = 'none';
   box.style.cssText = 'position:fixed;top:52px;left:8px;z-index:60;background:#1b1b1f;color:#eee;'
     + 'border:1px solid #555;border-radius:6px;padding:10px;width:260px;max-height:70vh;'
     + 'overflow:auto;box-shadow:0 2px 8px #000';
   const head = document.createElement('div');
   const listEl = document.createElement('div');
-  const foot = document.createElement('div'); foot.style.marginTop = '8px';
+  const foot = document.createElement('div'); foot.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
   const sum = document.createElement('span');
-  const exp = document.createElement('button'); exp.textContent = '⇩导出必选点'; exp.style.marginLeft = '8px';
-  const expBd = document.createElement('button'); expBd.textContent = '⇩导出为BD'; expBd.style.marginLeft = '8px';
+  const exp = document.createElement('button'); exp.textContent = '⇩导出必选点'; exp.style.flex = '1';
+  const expBd = document.createElement('button'); expBd.textContent = '⇩导出为BD'; expBd.style.flex = '1';
+  sum.style.flexBasis = '100%';
   foot.appendChild(sum); foot.appendChild(exp); foot.appendChild(expBd);
 
   function render() {
-    const order = ctx.picked.pickedOrder || [];
+    // 显示顺序＝规划点击顺序（权重贪心＋DFS 行走序），不再是手点顺序（0103 用户令）
+    const plan = ctx.page.weightedOrder || [];
+    const rest = (ctx.picked.pickedOrder || []).filter(id => !plan.includes(id));
+    const order = [...plan.filter(id => ctx.picked.picked.has(id)), ...rest];
     head.textContent = `已勾 ${order.length} 点`;
     listEl.innerHTML = '';
     order.forEach((id, i) => {

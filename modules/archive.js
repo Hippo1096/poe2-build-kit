@@ -267,18 +267,8 @@ Trees.module({
       toast(me.loadBdText ? '已连接已点文件夹：导出已点、导入已点、加载 BD 都能直接用了。还没加载过 BD：在「⇧加载BD」里选一份'
         : '已连接已点文件夹：导出已点、导入已点都能直接用了');
     }, () => {});
-    const chips = [
-      chip('⇩导出已点', '把当前已点存成 JSON 文件，直接写进已点文件夹（MMDDNN-已点-树名.json）',
-        () => run(me.exportPicked, n => { if (n) toast(`已导出 ${n}`); else if (!CAN_DIR) toast('已下载已点存档'); })),
-    ];
-    if (CAN_DIR) {
-      menu = document.createElement('select'); menu.className = 'chip';
-      onChoose(menu, async (dir, v) => toast(`已导入 ${me.importPickedText(await readArchive(dir, v))} 个已点（${v}）`), connect);
-      chips.push(menu);
-    } else {
-      chips.push(chip('⇧导入已点', '选一个已点存档文件，按里面的顺序恢复已点',
-        picker('.json', t => toast(`已导入 ${me.importPickedText(t)} 个已点`), fail)));
-    }
+    // 「记录已点」入口已退役（0103 用户令：面板的规划BD＋导出为BD 取代；已点仍在 localStorage 自动记录）
+    const chips = [];
     if (me.loadBdText && Object.keys(Trees.sources).length) {
       if (CAN_DIR) {
         bdMenu = document.createElement('select'); bdMenu.className = 'chip';
@@ -296,10 +286,6 @@ Trees.module({
             toast(`已加载 BD：${n} 个档位`);
           }, e => toast('BD 加载失败：' + e.message, 9000))));
       }
-    }
-    if (CAN_DIR) {
-      chips.push(chip('📁已点文件夹', '在资源管理器里打开已点文件夹（工具目录下的 picked/；BD 文件在它里面的 bd/），方便手动清理旧的存档',
-        () => { location.href = 'poe2trees-picked://open'; }));   // 网页打不开资源管理器，借外部协议；登记办法见 register_protocol.py
     }
     // 异界页没有「↻刷新BD」兼任连接，所以按需留一个「🔗连接文件夹」（1214 用户要求加回）：开页先藏起来，refreshMenu 探测完再决定显隐
     if (CAN_DIR && !me.loadBdText) {
