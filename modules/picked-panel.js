@@ -113,6 +113,23 @@ Trees.module({
     save(); recompute(); render();
   });
 
+  // 导出：浏览器支持「另存为」就弹文件管理器选路径；不支持（或用户取消）退回标准下载
+  const saveFile = async (name, text) => {
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+        const w = await h.createWritable(); await w.write(text); await w.close();
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }   // 用户在选框里点了取消：不下载
+    }
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
   exp.addEventListener('click', () => {
     if (!planOrder.length) return;
     const task = {
@@ -120,12 +137,7 @@ Trees.module({
       order: planOrder.slice(),
       exportedAt: new Date().toISOString(),
     };
-    const blob = new Blob([JSON.stringify(task, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '必选点-任务文件.json';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveFile('必选点-任务文件.json', JSON.stringify(task, null, 2));
   });
 
   expBd.addEventListener('click', () => {
@@ -136,12 +148,7 @@ Trees.module({
       ascendancy: ctx['class-switch'].asc || undefined,
       profiles: [{ name: '权重贪心', passives: { variants: [{ name: 'v1', history: planOrder.slice() }] } }],
     };
-    const blob = new Blob([JSON.stringify(bd, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${bd.name}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveFile(`${bd.name}.json`, JSON.stringify(bd, null, 2));
   });
 
   foot.appendChild(sum); foot.appendChild(exp); foot.appendChild(expBd);

@@ -270,22 +270,14 @@ Trees.module({
     // 「记录已点」入口已退役（0103 用户令：面板的规划BD＋导出为BD 取代；已点仍在 localStorage 自动记录）
     const chips = [];
     if (me.loadBdText && Object.keys(Trees.sources).length) {
-      if (CAN_DIR) {
-        bdMenu = document.createElement('select'); bdMenu.className = 'chip';
-        onChoose(bdMenu, async (dir, v) => {
-          const n = me.loadBdText(await readText(dir, v), v);
-          bdFile = { name: v };
-          toast(`已加载 BD：${n} 个档位（${v}）`);
-        }, connect);
-        chips.push(bdMenu);
-      } else {
-        chips.push(chip('⇧加载BD', '选一份 BD 文件（规范构筑或 Maxroll 导出 JSON），即时换成这份的档位',
-          picker('.json', (t, file) => {
-            const n = me.loadBdText(t);
-            bdFile = file && file.name ? { name: file.name, picker: true } : null;
-            toast(`已加载 BD：${n} 个档位`);
-          }, e => toast('BD 加载失败：' + e.message, 9000))));
-      }
+      // 0103 用户令：加载BD 一律「选单文件」——公开玩家不该被要求选名为 picked 的文件夹。
+      // 文件夹授权机制保留给 ↻刷新BD／预设目录等高阶用途
+      chips.push(chip('⇧加载BD', '选一份 BD 文件（规范构筑或 Maxroll 导出 JSON），即时换成这份的档位',
+        picker('.json', (t, file) => {
+          const n = me.loadBdText(t);
+          bdFile = file && file.name ? { name: file.name, picker: true } : null;
+          toast(`已加载 BD：${n} 个档位`);
+        }, e => toast('BD 加载失败：' + e.message, 9000))));
     }
     // 异界页没有「↻刷新BD」兼任连接，所以按需留一个「🔗连接文件夹」（1214 用户要求加回）：开页先藏起来，refreshMenu 探测完再决定显隐
     if (CAN_DIR && !me.loadBdText) {
