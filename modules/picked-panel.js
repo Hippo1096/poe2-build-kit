@@ -8,14 +8,14 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：menuToggle
- * 需要：viewer（byId、adj、startIds、applyView）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；class-switch（cls、asc）
+ * 需要：viewer（byId、adj、startIds、applyView、edgeEls）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；class-switch（cls、asc）
  * 监听：node:click
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
   gives: ['menuToggle'],
-  inject: { viewer: ['byId', 'adj', 'startIds', 'applyView'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'class-switch': ['cls', 'asc'] },
+  inject: { viewer: ['byId', 'adj', 'startIds', 'applyView', 'edgeEls'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'class-switch': ['cls', 'asc'] },
   listens: ['node:click'],
   emits: ['node:select'],
 }, function (ctx) {
@@ -35,8 +35,11 @@ Trees.module({
   try { planSet = new Set(JSON.parse(localStorage.getItem(KEY_PLAN) || '[]')); } catch (e) { planSet = new Set(); }
 
   const recompute = () => {
-    ctx.page.pickedPathWeighted(planSet, { startIds: ctx.viewer.startIds, adj: ctx.viewer.adj });
+    const es = ctx.page.pickedPathWeighted(planSet, { startIds: ctx.viewer.startIds, adj: ctx.viewer.adj });
     planOrder = ctx.page.weightedOrder || [];
+    // 规划路线连线：pkhide 会藏已点记录的线，规划线单独用 planedge 类（shell 里有不受 pkhide 影响的样式）
+    const lit = e => es.has(e.dataset.a + '|' + e.dataset.b) || es.has(e.dataset.b + '|' + e.dataset.a);
+    for (const e of ctx.viewer.edgeEls) e.classList.toggle('planedge', planning && lit(e));
     ctx.marks.addExtraSource(planning && planOrder.length
       ? { ids: planOrder, color: '#e67e22', num: id => planOrder.indexOf(id) + 1 } : null);
     ctx.marks.renderOverlays();
@@ -90,6 +93,7 @@ Trees.module({
     planning = false;
     document.body.classList.remove('planning');
     document.body.classList.remove('pkhide');         // 恢复已点记录显示（👁已点 开关接管）
+    for (const e of ctx.viewer.edgeEls) e.classList.remove('planedge');   // 摘掉规划连线
     btn.textContent = '☰规划BD';
     box.style.display = 'none';
     ctx.marks.addExtraSource(null);
