@@ -56,5 +56,30 @@ TreeAlgos.growWeighted = function (pickedSet, rootOf, adj, wfn, opts) {
       }
     }
   });
+  // 全树收尾剪枝（0103 用户令「全树最优化」）：后期接了更近的点后，早期路径上 redundant 的
+  // 过渡枝反复摘掉（非必选、度=1 的叶子；必选点与起点锚不摘）。边集向全局最优收敛。
+  const pruned = opts.pruned || null;
+  const deg = new Map();
+  const bump = (a, d) => deg.set(a, (deg.get(a) || 0) + d);
+  for (const e of edges) { const [a, b] = e.split('|'); bump(a, 1); bump(b, 1); }
+  const anchors = opts.skipInOrder || new Set();
+  const keep = id => pickedSet.has(id) || anchors.has(id);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [id, d] of [...deg]) {
+      if (d !== 1 || keep(id)) continue;
+      for (const e of edges) {
+        const [a, b] = e.split('|');
+        if (a !== id && b !== id) continue;
+        edges.delete(a + '|' + b); edges.delete(b + '|' + a);
+        bump(a === id ? b : a, -1); deg.delete(id);
+        if (pruned) pruned.push(id);
+        changed = true;
+        break;
+      }
+    }
+  }
+  if (opts.outOrder && pruned) { const dead = new Set(pruned); for (let i = opts.outOrder.length - 1; i >= 0; i--) if (dead.has(opts.outOrder[i])) opts.outOrder.splice(i, 1); }
   return edges;
 };

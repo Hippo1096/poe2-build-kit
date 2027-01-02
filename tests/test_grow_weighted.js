@@ -29,4 +29,15 @@ const edges2 = TreeAlgos.growWeighted(new Set(['a', 'b']), rootOf, adj, () => 0,
 const g2 = TreeAlgos.growTree(['a', 'b'], rootOf, adj, { rootless: false });
 check('同权重退化为最近优先（与 growTree 同边集）', [...edges2].sort().join() === [...g2].sort().join());
 
+
+// 剪枝：先经 t 接远点 d，再直接接 u（u 本身是必选点），t 变成冗余叶子 → 应被摘掉
+{
+  const adj2 = { S: ['t', 'u'], t: ['S', 'u'], u: ['S', 't', 'd'], d: ['u'] };
+  const order = [];
+  const pruned = [];
+  const e3 = TreeAlgos.growWeighted(new Set(['d', 'u']), () => 'S', adj2, () => 1, { rootless: false, outOrder: order, skipInOrder: new Set(['S']), pruned });
+  check('剪枝：冗余过渡点 t 被摘掉', !e3.has('t|u') && !e3.has('u|t'));
+  check('剪枝：必选点 d、u 都还连通', [...e3].some(e => e.split('|').includes('d')) && [...e3].some(e => e.split('|').includes('u')));
+  check('剪枝：点击序列不含 t', !order.includes('t'));
+}
 process.exit(fails ? 1 : 0);

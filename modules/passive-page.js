@@ -43,7 +43,9 @@ Trees.module({
       const startOf = id => { const g = (nodes[id] || {}).asc; return g ? me.ascStart(g) : root; };
       const wfn = id => (nodes[id] || {}).w || 0;
       me.weightedOrder = [];
-      const es = TreeAlgos.growWeighted(picked, startOf, opts.adj, wfn, { blocked: opts.startIds, rootless: false, outOrder: me.weightedOrder, skipInOrder: opts.startIds });
+      const pruned = [];
+      const es = TreeAlgos.growWeighted(picked, startOf, opts.adj, wfn, { blocked: opts.startIds, rootless: false, outOrder: me.weightedOrder, skipInOrder: opts.startIds, pruned });
+      if (pruned.length) { const dead = new Set(pruned); me.weightedOrder = me.weightedOrder.filter(id => !dead.has(id)); }
       return es;
     },
     // 升华归组（唯一的定义处）：升华英文名 → 它实际用的那一组的名字。自己没有节点的升华（深渊巫妖）借另一组的图（巫妖），
