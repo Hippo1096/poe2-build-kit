@@ -8,14 +8,14 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：menuToggle
- * 需要：picked（pickedOrder、choices、togglePick）；viewer（byId）；marks（addExtraSource、renderOverlays）；page（weightedOrder）；bd-layers（LAYERS）；class-switch（cls、asc）
+ * 需要：picked（pickedOrder、choices、togglePick）；viewer（byId）；marks（addExtraSource、renderOverlays）；page（weightedOrder）；class-switch（cls、asc）
  * 监听：picked:change
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
   gives: ['menuToggle'],
-  inject: { picked: ['pickedOrder', 'choices', 'togglePick'], viewer: ['byId'], marks: ['addExtraSource', 'renderOverlays'], page: ['weightedOrder'], 'bd-layers': ['LAYERS'], 'class-switch': ['cls', 'asc'] },
+  inject: { picked: ['pickedOrder', 'choices', 'togglePick'], viewer: ['byId'], marks: ['addExtraSource', 'renderOverlays'], page: ['weightedOrder'], 'class-switch': ['cls', 'asc'] },
   listens: ['picked:change'],
   emits: ['node:select'],
 }, function (ctx) {
@@ -94,9 +94,8 @@ Trees.module({
   // 算法序号徽章：把 weightedOrder（权重贪心的点击顺序，含通路过渡点）登记成附加标记来源，
   // 每个节点一颗橙色序号徽章＋路线光晕；BD 档位来源每次覆盖自己的部分，互不挤掉
   const syncRoute = () => {
-    // 有 BD 档位在显示时不挂算法徽章（BD 的作者序号是权威，两者不能叠）；纯手动勾点模式才显示
-    const bdOn = ctx['bd-layers'] && Object.keys(ctx['bd-layers'].LAYERS || {}).length > 0;
-    const order = bdOn ? [] : (ctx.page.weightedOrder || []);
+    // 算法序号始终显示（0103 用户令「序号还是要的」）：权重贪心的点击顺序，橙色徽章与 BD 档位徽章按槽位错开
+    const order = ctx.page.weightedOrder || [];
     ctx.marks.addExtraSource(order.length ? { ids: order, color: '#e67e22', num: id => order.indexOf(id) + 1 } : null);
     ctx.marks.renderOverlays();
   };
