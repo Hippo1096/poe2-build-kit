@@ -4,7 +4,7 @@
  * 只写两页必须不同的项：这页是哪棵树、连线的起点怎么定（主树取最近的职业起点；升华各取自己的升华根）、升华怎么归组。每页一个，必须排在模块清单最前面。
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
- * 提供：tree、pickedPath、pickedPathWeighted、ascGroup、ascStart、presets、classAsc
+ * 提供：tree、pickedPath、pickedPathWeighted、weightedOrder、ascGroup、ascStart、presets、classAsc
  * 需要：无
  * 监听：无
  * 发：无
@@ -12,7 +12,7 @@
 Trees.module({
   name: 'passive-page',
   provides: ['page'],
-  gives: ['tree', 'pickedPath', 'pickedPathWeighted', 'ascGroup', 'ascStart', 'presets', 'classAsc'],
+  gives: ['tree', 'pickedPath', 'pickedPathWeighted', 'weightedOrder', 'ascGroup', 'ascStart', 'presets', 'classAsc'],
   listens: [],
   emits: [],
 }, function (ctx) {
@@ -27,6 +27,8 @@ Trees.module({
     presets: ((ctx.data || {}).presets) || [],
     // 职业→可选升华（onboarding 模块的新 BD 向导用）
     classAsc: ((ctx.data || {}).classAsc) || [],
+    // 手动已点的算法点击顺序（pickedPathWeighted 每次重算时更新；序号徽章/导出为BD 用）
+    weightedOrder: [],
     pickedPath(picked, order, opts) {
       const root = TreeAlgos.nearestStart(picked, opts.startIds, opts.adj);
       const nodes = (ctx.data || {}).nodes || {};
@@ -40,7 +42,9 @@ Trees.module({
       const nodes = (ctx.data || {}).nodes || {};
       const startOf = id => { const g = (nodes[id] || {}).asc; return g ? me.ascStart(g) : root; };
       const wfn = id => (nodes[id] || {}).w || 0;
-      return TreeAlgos.growWeighted(picked, startOf, opts.adj, wfn, { blocked: opts.startIds, rootless: false });
+      me.weightedOrder = [];
+      const es = TreeAlgos.growWeighted(picked, startOf, opts.adj, wfn, { blocked: opts.startIds, rootless: false, outOrder: me.weightedOrder, skipInOrder: opts.startIds });
+      return es;
     },
     // 升华归组（唯一的定义处）：升华英文名 → 它实际用的那一组的名字。自己没有节点的升华（深渊巫妖）借另一组的图（巫妖），
     // 归到借来的那一组；借谁由建页数据的 ascAlias 给。升华的显示、通路起点、档位校验都先过这里

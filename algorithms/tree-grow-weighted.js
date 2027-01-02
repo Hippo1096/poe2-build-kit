@@ -6,6 +6,8 @@
  * 权重相同再比距离（近的优先）。权重＝建页时挂在节点上的 w（1÷代价表类别代价，越高越该早接入）。
  * 用途：主树手动已点的通路（picked-panel/绿点）；BD 档位通路仍走 growTree（作者点击序是权威，1216/1125 定稿）。
  * 返回边的集合，每条边正反两个方向都放（"a|b"），与 growTree 同形。
+ * opts.outOrder＝传一个数组进来时，按「玩家实际点击顺序」记录完整点法（接入顺序＋通路过渡点，首次经过才记）——
+ * 序号徽章与「导出为BD」都用它。
  */
 window.TreeAlgos = window.TreeAlgos || {};
 
@@ -46,6 +48,8 @@ TreeAlgos.growWeighted = function (pickedSet, rootOf, adj, wfn, opts) {
       chains.sort((a, b) =>
         (wfn(b[0]) - wfn(a[0])) || (a.length - b.length));
       const chain = chains[0];
+      if (opts.outOrder) for (const z of chain.slice().reverse())
+        if (!opts.outOrder.includes(z) && !(opts.skipInOrder || new Set()).has(z)) opts.outOrder.push(z);
       for (let i = 0; i < chain.length - 1; i++) {
         edges.add(chain[i] + '|' + chain[i + 1]); edges.add(chain[i + 1] + '|' + chain[i]);
         conn.add(chain[i]); rest.delete(chain[i]);

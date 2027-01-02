@@ -4,14 +4,14 @@
  * 一个节点上同时有几样就各占一个槽位围着节点均分摆开。光晕来源由档位模块登记；已点一变就重画。
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
- * 提供：renderOverlays、overlayLists、setSources、markSources
+ * 提供：renderOverlays、overlayLists、setSources、addExtraSource、markSources
  * 需要：viewer（el、clear、view）；picked（optional）
  * 监听：picked:change、view:change
  * 发：无
  */
 Trees.module({
   name: 'marks',
-  gives: ['renderOverlays', 'overlayLists', 'setSources', 'markSources'],
+  gives: ['renderOverlays', 'overlayLists', 'setSources', 'addExtraSource', 'markSources'],
   inject: { viewer: ['el', 'clear', 'view'], picked: 'optional' },
   listens: ['picked:change', 'view:change'],
   emits: [],
@@ -22,8 +22,11 @@ Trees.module({
   // 槽位圆的基准半径：沿用主树页原来的数值，但不小于节点本体（否则盖不住节点）
   const LEGACY = [12, 19, 26, 15];
   const PICK = { picked: true };
-  me.setSources = list => { me.markSources = list; };   // 光晕来源由档位模块登记
+  let bdSources = [];                                  // 档位模块登记的来源（setSources 每次整体覆盖）
+  let extraSources = [];                               // 附加来源（picked-panel 的算法序号路线）：每次渲染都拼在档位来源之后，不被覆盖
+  me.setSources = list => { bdSources = list; me.markSources = bdSources.concat(extraSources); };   // 光晕来源由档位模块登记
   me.markSources = [];                                 // [{ ids: 可遍历的节点号, color, ring: 关键点要不要虚线环, num: id => 序号 }]
+  me.addExtraSource = src => { extraSources = src ? [src] : []; me.markSources = bdSources.concat(extraSources); };
   const slotDir = (slot, n) => { const a = (-90 + slot * (360 / n)) * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; };
 
   // 三个叠加层放在节点之后、聚焦环之前（聚焦环由定位模块稍后加进来）

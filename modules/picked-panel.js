@@ -8,14 +8,14 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：menuToggle
- * 需要：picked（pickedOrder、choices、togglePick）；viewer（byId）
+ * 需要：picked（pickedOrder、choices、togglePick）；viewer（byId）；marks（addExtraSource、renderOverlays）；page（weightedOrder）；bd-layers（LAYERS）；class-switch（cls、asc）
  * 监听：picked:change
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
   gives: ['menuToggle'],
-  inject: { picked: ['pickedOrder', 'choices', 'togglePick'], viewer: ['byId'] },
+  inject: { picked: ['pickedOrder', 'choices', 'togglePick'], viewer: ['byId'], marks: ['addExtraSource', 'renderOverlays'], page: ['weightedOrder'], 'bd-layers': ['LAYERS'], 'class-switch': ['cls', 'asc'] },
   listens: ['picked:change'],
   emits: ['node:select'],
 }, function (ctx) {
@@ -30,7 +30,8 @@ Trees.module({
   const foot = document.createElement('div'); foot.style.marginTop = '8px';
   const sum = document.createElement('span');
   const exp = document.createElement('button'); exp.textContent = '⇩导出必选点'; exp.style.marginLeft = '8px';
-  foot.appendChild(sum); foot.appendChild(exp);
+  const expBd = document.createElement('button'); expBd.textContent = '⇩导出为BD'; expBd.style.marginLeft = '8px';
+  foot.appendChild(sum); foot.appendChild(exp); foot.appendChild(expBd);
 
   function render() {
     const order = ctx.picked.pickedOrder || [];
@@ -68,18 +69,46 @@ Trees.module({
     URL.revokeObjectURL(a.href);
   });
 
+  expBd.addEventListener('click', () => {
+    const order = ctx.page.weightedOrder || [];
+    if (!order.length) { alert('还没有可导出的点法：先在图上勾点。'); return; }
+    const bd = {
+      name: `我的BD-按算法${new Date().toISOString().slice(5, 10)}`,
+      class: ctx['class-switch'].cls || undefined,
+      ascendancy: ctx['class-switch'].asc || undefined,
+      profiles: [{ name: '权重贪心', passives: { variants: [{ name: 'v1', history: order.slice() }] } }],
+    };
+    const blob = new Blob([JSON.stringify(bd, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${bd.name}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
   btn.addEventListener('click', () => {
     box.style.display = box.style.display === 'none' ? '' : 'none';
     if (box.style.display !== 'none') render();
   });
 
+  // 算法序号徽章：把 weightedOrder（权重贪心的点击顺序，含通路过渡点）登记成附加标记来源，
+  // 每个节点一颗橙色序号徽章＋路线光晕；BD 档位来源每次覆盖自己的部分，互不挤掉
+  const syncRoute = () => {
+    // 有 BD 档位在显示时不挂算法徽章（BD 的作者序号是权威，两者不能叠）；纯手动勾点模式才显示
+    const bdOn = ctx['bd-layers'] && Object.keys(ctx['bd-layers'].LAYERS || {}).length > 0;
+    const order = bdOn ? [] : (ctx.page.weightedOrder || []);
+    ctx.marks.addExtraSource(order.length ? { ids: order, color: '#e67e22', num: id => order.indexOf(id) + 1 } : null);
+    ctx.marks.renderOverlays();
+  };
+  ctx.on('picked:change', () => { syncRoute(); if (box.style.display !== 'none') render(); });
+
   box.appendChild(head); box.appendChild(listEl); box.appendChild(foot);
   document.body.appendChild(box);
+  ctx.onReady(syncRoute);
   ctx.onReady(() => {
     const bar = document.getElementById('bar');
     if (bar) bar.insertBefore(btn, bar.firstChild);
   });
   me.menuToggle = btn;
-  ctx.on('picked:change', () => { if (box.style.display !== 'none') render(); });
   return me;
 });
