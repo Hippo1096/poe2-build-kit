@@ -20,7 +20,11 @@ OUT = ROOT / 'out'
 
 # 开源自包含形态（GitHub Pages 建页）：仓内 data/ 是数据真源快照，外部真源优先。
 # 两处数据内容一致（sync_data.py 维护），真源在 poe2-translators/store。
-if not (STORE / 'MANIFEST.json').is_file():
+def _store_ok(p):
+    return (p / 'MANIFEST.json').is_file() and (p / 'tree' / 'passive.json').is_file() \
+        and (p / 'derived' / 'atlas-view.json').is_file()
+
+if not _store_ok(STORE):
     STORE = ROOT / 'data'
 
 import re
@@ -116,8 +120,8 @@ def edge_path(edge, left, right):
 
 
 def load_store_tree(name):
-    if not (STORE / 'MANIFEST.json').is_file():
-        raise SystemExit('数据真源还没建：先运行 python ' + str(LIB / 'build_store.py'))
+    if not _store_ok(STORE):
+        raise SystemExit('数据真源没建全：外部 ' + str(STORE) + ' 或仓内 data/ 缺 MANIFEST/tree/derived')
     tree = read_json(STORE / 'tree' / f'{name}.json')
     if tree.get('tree') != name:
         raise SystemExit(f'真源里的 tree/{name}.json 不是{name}树')
