@@ -7,14 +7,14 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：picked、pickedOrder、pickedEdgeSet、choices、cycleChoice、recomputePickedPath、togglePick、loadPicked、pkToggle
- * 需要：page（tree、pickedPathWeighted）；viewer（applyView、startIds、adj、byId、edgeEls）；marks（renderOverlays）；search（optional）；atlas-stages（optional）
+ * 需要：page（tree、pickedPathWeighted）；viewer（applyView、startIds、adj、byId、edgeEls）；marks（renderOverlays）；picked-panel（optional）；search（optional）；atlas-stages（optional）
  * 监听：node:click
  * 发：picked:change
  */
 Trees.module({
   name: 'picked',
   gives: ['picked', 'pickedOrder', 'pickedEdgeSet', 'choices', 'cycleChoice', 'recomputePickedPath', 'togglePick', 'loadPicked', 'pkToggle'],
-  inject: { page: ['tree', 'pickedPathWeighted'], viewer: ['applyView', 'startIds', 'adj', 'byId', 'edgeEls'], marks: ['renderOverlays'], search: 'optional', 'atlas-stages': 'optional' },
+  inject: { page: ['tree', 'pickedPathWeighted'], viewer: ['applyView', 'startIds', 'adj', 'byId', 'edgeEls'], marks: ['renderOverlays'], 'picked-panel': 'optional', search: 'optional', 'atlas-stages': 'optional' },
   listens: ['node:click'],
   emits: ['picked:change'],
 }, function (ctx) {
@@ -32,8 +32,8 @@ Trees.module({
     for (const e of ctx.viewer.edgeEls) e.classList.toggle('picked', lit(e));
   };
   me.togglePick = function (id) {
-    // 规划模式（picked-panel）：单击归规划必选点集合，已点记录不动
-    if (document.body.classList.contains('planning')) return;
+    // 规划模式（picked-panel 的 active，可选依赖）：单击归规划必选点集合，已点记录不动
+    if (ctx['picked-panel'] && ctx['picked-panel'].active) return;
     if (!ctx.viewer.byId[id] || ctx.viewer.byId[id].root || document.body.classList.contains('pkhide')) return;   // root＝通路锚点不可点
     if (me.picked.has(id)) { me.picked.delete(id); const k = me.pickedOrder.indexOf(id); if (k >= 0) me.pickedOrder.splice(k, 1); }
     else { me.picked.add(id); me.pickedOrder.push(id); }
@@ -78,7 +78,7 @@ Trees.module({
   ctx.onReady(() => me.loadPicked());
 
   // 顶栏「👁已点」开关：记录已点的显示切换（与 BD 显示配套用；规划模式下被整体隐藏，规划勾选不受它影响）
-  const toggle = document.createElement('span'); toggle.id = 'pkmarktoggle'; toggle.className = 'chip';
+  const toggle = document.createElement('span'); toggle.id = 'pkmarktoggle'; toggle.className = 'chip rec-ui';   // rec-ui＝记录显示开关，规划模式隐藏
   toggle.title = '隐藏/显示图上的已点标记（绿点与通路边），方便对照 BD 档';
   function applyPkMarks() {
     const hidden = localStorage.getItem(KEY_MARKS) === '0';

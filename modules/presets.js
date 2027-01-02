@@ -19,7 +19,7 @@ Trees.module({
 }, function (ctx) {
   const me = {};
   const list = ctx.page.presets || [];
-  const sel = document.createElement('select'); sel.id = 'presetSel';
+  const sel = document.createElement('select'); sel.id = 'presetSel'; sel.className = 'bd-ui';
   const ph = document.createElement('option'); ph.value = ''; ph.textContent = list.length ? '示例BD' : '';
   sel.appendChild(ph);
   for (const p of list) {

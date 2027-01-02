@@ -22,7 +22,7 @@ Trees.module({
   const list = ctx.page.classAsc || [];
 
   const sel = document.createElement('button'); sel.id = 'onboardBtn';
-  sel.textContent = '＋新建BD'; sel.className = 'pk-btn';
+  sel.textContent = '＋新建BD'; sel.className = 'pk-btn bd-ui';
   const box = document.createElement('div'); box.id = 'onboardBox'; box.style.display = 'none';
   box.innerHTML = '<div style="font-weight:bold;margin-bottom:6px">新建 BD：选职业与升华</div>';
   const cSel = document.createElement('select'); cSel.style.width = '100%';

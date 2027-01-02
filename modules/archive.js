@@ -272,12 +272,14 @@ Trees.module({
     if (me.loadBdText && Object.keys(Trees.sources).length) {
       // 0103 用户令：加载BD 一律「选单文件」——公开玩家不该被要求选名为 picked 的文件夹。
       // 文件夹授权机制保留给 ↻刷新BD／预设目录等高阶用途
-      chips.push(chip('⇧加载BD', '选一份 BD 文件（规范构筑或 Maxroll 导出 JSON），即时换成这份的档位',
+      const loadChip = chip('⇧加载BD', '选一份 BD 文件（规范构筑或 Maxroll 导出 JSON），即时换成这份的档位',
         picker('.json', (t, file) => {
           const n = me.loadBdText(t);
           bdFile = file && file.name ? { name: file.name, picker: true } : null;
           toast(`已加载 BD：${n} 个档位`);
-        }, e => toast('BD 加载失败：' + e.message, 9000))));
+        }, e => toast('BD 加载失败：' + e.message, 9000)));
+      loadChip.classList.add('bd-ui');   // bd-ui＝规划模式下隐藏
+      chips.push(loadChip);
     }
     // 异界页没有「↻刷新BD」兼任连接，所以按需留一个「🔗连接文件夹」（1214 用户要求加回）：开页先藏起来，refreshMenu 探测完再决定显隐
     if (CAN_DIR && !me.loadBdText) {
@@ -285,8 +287,11 @@ Trees.module({
       connChip.style.display = 'none';
       chips.push(connChip);
     }
-    if (me.loadBdText && Object.keys(Trees.sources).length)       // 最右（1214 用户定）：重读上次加载的那份 BD；没加载过时当作连接文件夹
-      chips.push(chip('↻刷新BD', '重新读一遍上次加载的那份 BD 文件（在硬盘上改过它以后用）。还没加载过 BD 时，点它连接已点文件夹', () => refreshBd(connect)));
+    if (me.loadBdText && Object.keys(Trees.sources).length) {      // 最右（1214 用户定）：重读上次加载的那份 BD；没加载过时当作连接文件夹
+      const rf = chip('↻刷新BD', '重新读一遍上次加载的那份 BD 文件（在硬盘上改过它以后用）。还没加载过 BD 时，点它连接已点文件夹', () => refreshBd(connect));
+      rf.classList.add('bd-ui');
+      chips.push(rf);
+    }
     const cnt = ctx.search.count;
     if (cnt && cnt.parentNode) for (const c of chips) cnt.parentNode.insertBefore(c, cnt);
     me.refreshMenu();

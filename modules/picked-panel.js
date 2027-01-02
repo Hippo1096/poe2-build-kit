@@ -7,14 +7,14 @@
  * 规划集持久在 localStorage（tree 键 + _plan_v1），关页面不丢。
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
- * 提供：menuToggle
+ * 提供：active、menuToggle
  * 需要：viewer（byId、adj、startIds、applyView、edgeEls）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；class-switch（cls、asc）
  * 监听：node:click
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
-  gives: ['menuToggle'],
+  gives: ['active', 'menuToggle'],
   inject: { viewer: ['byId', 'adj', 'startIds', 'applyView', 'edgeEls'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'class-switch': ['cls', 'asc'] },
   listens: ['node:click'],
   emits: ['node:select'],
@@ -25,9 +25,10 @@ Trees.module({
   let planSet = new Set();
   let planOrder = [];
 
-  // 样式：规划模式下顶栏只留规划按钮与搜索框
+  // 样式：规划模式下按标记隐藏（bd-ui＝BD 加载类控件；rec-ui＝已点记录显示开关）与已点记录标记本体。
+  // 只认显式标记，不做顶栏整体白名单——新增控件默认可见，想被规划模式藏起来就自己标 bd-ui
   const style = document.createElement('style');
-  style.textContent = 'body.planning #bar>*:not(#planningBtn):not(#q):not(#cnt){display:none!important}';
+  style.textContent = 'body.planning .bd-ui,body.planning .rec-ui,body.planning .pdot,body.planning path.edge.picked{display:none!important}';
   document.body.appendChild(style);
 
   // 规划集存取
@@ -85,16 +86,16 @@ Trees.module({
 
   function enter() {
     planning = true;
-    document.body.classList.add('planning');
-    document.body.classList.add('pkhide');            // 已点记录（绿点）不显示：专注规划
+    me.active = true;
+    document.body.classList.add('planning');          // CSS 按标记隐藏 BD/记录控件与记录标记本体
     btn.textContent = '☰规划中…';
     box.style.display = '';
     recompute(); render();
   }
   function exit() {
     planning = false;
+    me.active = false;
     document.body.classList.remove('planning');
-    document.body.classList.remove('pkhide');         // 恢复已点记录显示（👁已点 开关接管）
     for (const e of ctx.viewer.edgeEls) e.classList.remove('planedge');   // 摘掉规划连线
     btn.textContent = '☰规划BD';
     box.style.display = 'none';

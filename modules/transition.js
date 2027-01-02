@@ -21,7 +21,7 @@ Trees.module({
   const PH = { 1: '接着点', 2: '洗点（要退的点）', 3: '补到毕业' };
   const panel = document.createElement('div'); panel.id = 'trpanel'; panel.style.display = 'none';
   document.body.appendChild(panel);
-  const toggle = document.createElement('span'); toggle.id = 'trtoggle'; toggle.className = 'chip';
+  const toggle = document.createElement('span'); toggle.id = 'trtoggle'; toggle.className = 'chip bd-ui';
   toggle.title = '从当前已点接着算到某一档：先点什么、哪些要洗、洗完再点什么'; toggle.textContent = '接续点单';
   let last = null;
 
