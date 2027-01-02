@@ -23,6 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT.parent / 'poe2-translators' / 'store'
+# 开源自包含形态：外部真源不全时退回仓内 data/ 快照（与 build.py 同口径）
+if not ((STORE / 'MANIFEST.json').is_file()
+        and (STORE / 'derived' / 'atlas-view.json').is_file()):
+    STORE = ROOT / 'data'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import steiner_exact  # noqa: E402
 
