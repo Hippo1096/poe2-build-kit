@@ -18,9 +18,10 @@ summary: 流放2 天赋树工具（重写版）——数据与壳分离、模块
 > 出BD＝`bd_design.js route`（整数规划选路 `route_solver.py`）＋`split_stage_paths.py`＋`compute/`；
 > BD展示＝`build.py` 建出的主树/异界交互页面（`kernels/`＋`modules/`＋`algorithms/`）。
 
-## 在线版（GitHub Pages）
+## 在线版
 
-https://hippo1096.github.io/poe2-build-kit/ ——主树页在根路径（index.html），异界页在 atlas.html。
+**主入口（国内快）：https://poe2.stair1123.cn/**（腾讯云 EdgeOne Pages，Gitee push 自动部署）
+备用入口：https://hippo1096.github.io/poe2-build-kit/（GitHub Pages，主树页在根路径，异界页在 atlas.html）。
 由 `.github/workflows/deploy-pages.yml` 自动建页发布（push 即部署）；顶栏「示例BD」下拉是内置预设
 （仓内 `presets/*.json`，加一份 JSON 就多一个预设）。数据快照在 `data/`，客户端更新后跑
 `python sync_data.py` 刷新并随代码提交。
