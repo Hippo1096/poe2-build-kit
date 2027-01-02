@@ -45,7 +45,7 @@ PAGES = {
         'tree': 'passive',
         'algorithms': ['order-valid', 'tree-grow', 'order-transition', 'archive-format'],
         'sources': ['bd-source-canonical', 'bd-source-maxroll'],
-        'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive'],
+        'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive', 'presets'],
         'protocol': 'bdmap-open',
         'hint': '滚轮缩放 · 拖动平移 · 单击切换已点标记（详情看鼠标悬停提示） · 回车搜索',
     },
@@ -337,13 +337,23 @@ def page_profiles(builds):
     return out
 
 
+def load_presets():
+    """内置示例 BD：presets/*.json（规范构筑格式），随页面发布，访客免文件夹授权直接加载。"""
+    out = []
+    pd = ROOT / 'presets'
+    if pd.is_dir():
+        for path in sorted(pd.glob('*.json')):
+            out.append({'name': path.stem, 'data': read_json(path)})
+    return out
+
+
 def bd_payload():
     tree = load_store_tree('passive')
     profiles = []
     for path in sorted((STORE / 'builds').glob('*.json')):
         profiles.extend(page_profiles(read_json(path)['passive']))
     names = read_json(ROOT / 'user' / 'display-names.json')['names']     # 用户数据：档位中文名
-    return dict(passive_payload(tree, profiles), names=names)
+    return dict(passive_payload(tree, profiles), names=names, presets=load_presets())
 
 
 # ---------------- 异界树：真源派生数据 ＋ 分阶段方案存档 ＋ 用户数据 → 页面数据 ----------------

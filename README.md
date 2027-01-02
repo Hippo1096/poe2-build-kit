@@ -18,6 +18,13 @@ summary: 流放2 天赋树工具（重写版）——数据与壳分离、模块
 > 出BD＝`bd_design.js route`（整数规划选路 `route_solver.py`）＋`split_stage_paths.py`＋`compute/`；
 > BD展示＝`build.py` 建出的主树/异界交互页面（`kernels/`＋`modules/`＋`algorithms/`）。
 
+## 在线版（GitHub Pages）
+
+https://hippo1096.github.io/poe2-build-kit/ ——主树页在根路径（index.html），异界页在 atlas.html。
+由 `.github/workflows/deploy-pages.yml` 自动建页发布（push 即部署）；顶栏「示例BD」下拉是内置预设
+（仓内 `presets/*.json`，加一份 JSON 就多一个预设）。数据快照在 `data/`，客户端更新后跑
+`python sync_data.py` 刷新并随代码提交。
+
 把 BD 主树对照图和异界树工具按「数据与壳分离、加一个功能只加一个文件」的方式重写。
 旧的两个工具（`bd-treemap`、`atlas-tree-map`）2026-12-09 已退役，移进工作区垃圾箱隔离区。
 

@@ -4,7 +4,7 @@
  * 只写两页必须不同的项：这页是哪棵树、连线的起点怎么定（主树取最近的职业起点；升华各取自己的升华根）、升华怎么归组。每页一个，必须排在模块清单最前面。
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
- * 提供：tree、pickedPath、ascGroup、ascStart
+ * 提供：tree、pickedPath、ascGroup、ascStart、presets
  * 需要：无
  * 监听：无
  * 发：无
@@ -12,7 +12,7 @@
 Trees.module({
   name: 'passive-page',
   provides: ['page'],
-  gives: ['tree', 'pickedPath', 'ascGroup', 'ascStart'],
+  gives: ['tree', 'pickedPath', 'ascGroup', 'ascStart', 'presets'],
   listens: [],
   emits: [],
 }, function (ctx) {
@@ -23,6 +23,8 @@ Trees.module({
     // 主树簇的起点＝离已点最近的职业起点（别的职业起点不当作可走的路）；升华簇的起点＝该升华的升华根（ascStart）。
     // 升华根是 null（这棵树上没有它的起点连线）时这一簇不画通路
     // 参数：已点集合、已点先后、{ startIds 职业起点, adj 邻接 }
+    // 内置示例 BD：build.py 从仓内 presets/ 拼进 payload，presets 模块按它出下拉
+    presets: ((ctx.data || {}).presets) || [],
     pickedPath(picked, order, opts) {
       const root = TreeAlgos.nearestStart(picked, opts.startIds, opts.adj);
       const nodes = (ctx.data || {}).nodes || {};
