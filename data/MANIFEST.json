@@ -1,0 +1,134 @@
+{
+ "kind": "manifest",
+ "generator": "build_store.py",
+ "generatedAt": "",
+ "version": "1.0",
+ "note": "本目录全部文件由生成器产出，禁止手改；python build_store.py --check 可校验",
+ "inputs": [
+  {
+   "role": "passive-psg",
+   "path": "inputs\\tree_psg_1.0_main.psg",
+   "sha256": "7a3e60d189c1a56f545c07f85758fdfcace5929b73530898b942cc7053dbf152"
+  },
+  {
+   "role": "atlas-psg",
+   "path": "inputs\\tree_psg_1.0_atlas.psg",
+   "sha256": "4a2ae1c8b899f61214162793f4d57465d28c16c01ce80901397cf1b1c456ab42"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\ascendancy.datc64",
+   "sha256": "860faf0161a8a05380b755fc42e3f7be267b0dca55587e00c9f914b549b3a05e"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\ascendancypassiveskilloverrides.datc64",
+   "sha256": "1d991ac5f61228a5a440acd229b0b68145fed7968c5603a0505376dee1f0fcbd"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\baseitemtypes.datc64",
+   "sha256": "a65d9c71551b393d6800430e0634564196ef83dfbb037b0580d1eab8714db5af"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\characters.datc64",
+   "sha256": "35f5c31a902ab8d555f03babb0db82e8560d4cbdc944555f102ba2aa6cdfdff8"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\classpassiveskilloverrides.datc64",
+   "sha256": "cebe3a2c44b5c0bf3fb09cad5a7e4ed6ad4d68d54fee31c85f387d62a48fd051"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\passiveskills.datc64",
+   "sha256": "a7bf50f34887ae129f5effc88ddf35e6ebd322337b18253ea31a8021220329c1"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\simplified chinese\\ascendancy.datc64",
+   "sha256": "dc62fcd66d2457e26f951a65d0a613486b6179bf16a5ffb7d54fc8bd1d2f70ca"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\simplified chinese\\baseitemtypes.datc64",
+   "sha256": "77aa115f7b0ce5ed601c306b06d54f01b22718bf08a7c3360c4fa618713b2a64"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\simplified chinese\\characters.datc64",
+   "sha256": "216853171f193228723142cf6e72b53d688cd2a61f3133fb9978d6fa11d5e812"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\simplified chinese\\passiveskills.datc64",
+   "sha256": "4a89096d5aeff2dd7b5dfdd40c1c59698e7d5b780ed1e2fee9ad6189491f5d4d"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\skillgems.datc64",
+   "sha256": "725128a581121c363e8378210a9ee54c466f5a7861ecb28a50d416307f0421e8"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\balance\\stats.datc64",
+   "sha256": "28b41ba39e71ad128526499cb167b86e8c01a3746a1dc9bd29911814567d2571"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\statdescriptions\\atlas_stat_descriptions.csd",
+   "sha256": "da5454125cecc84ef03c399147eaa6019a0521f7e528a4d666e516ad97ea5715"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\statdescriptions\\map_stat_descriptions.csd",
+   "sha256": "9baf4e4229e01cf9766ce2cae6b29371e0d75e8c028630c6d342c3ebd4efd4d2"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\statdescriptions\\passive_skill_stat_descriptions.csd",
+   "sha256": "1b2b493a406960cb8081a4f792e6dd8932638b7672a1c81c6fe5fbe4ef921d4a"
+  },
+  {
+   "role": "client",
+   "path": "inputs\\client_1.0\\data\\statdescriptions\\stat_descriptions.csd",
+   "sha256": "3a84881f8d7289fef026f64a186ead62a889e55b78621fddb1335791fe45e848"
+  }
+ ],
+ "files": [
+  {
+   "path": "tree/passive.json",
+   "sha256": "0a9e8573a1c03805965db7fbdb355ff763cf844fd08720370574689de8f24c30",
+   "bytes": 3640927,
+   "tree": "passive",
+   "nodes": 5632,
+   "edges": 6638
+  },
+  {
+   "path": "tree/atlas.json",
+   "sha256": "e81dc957504092807ed11412d1d2eaed7214029681efca13b299c8076fdb206a",
+   "bytes": 206533,
+   "tree": "atlas",
+   "nodes": 282,
+   "edges": 307
+  },
+  {
+   "path": "derived/atlas-view.json",
+   "sha256": "41b8494eaca99d549f33ab92674e587f2186af95184f488ce48940edeaa9d75a",
+   "bytes": 88631,
+   "deriver": "atlas-view",
+   "version": 2,
+   "nodes": 281
+  }
+ ],
+ "derived": [
+  {
+   "deriver": "atlas-view",
+   "version": 2,
+   "note": "异界树页面用的节点视图。多选一的母节点带 choices（选项列表：号、名字、词条），v2 起；精通轮盘中心图案（isMastery，38 个，无名字无连线）不进视图，口径沿用旧版天赋树工具：中心图案不参与连线、寻路、搜索、编号",
+   "formula": "夹角 = 2π × orbitIndex ÷ skillsPerOrbit[orbit] + 3π/2；x = 分组中心x + orbitRadii[orbit]×cos(夹角)；y 同理取 sin；四舍五入保留 1 位小数",
+   "knownDrift": "2026-12-08 与旧数据 tree_cn.json 对照：575 个节点里 3 个（22753/15399/47144）的 y 相差 0.1，是落在舍入中点上的浮点噪声，旧值的算法不可考；视觉上无差别"
+  }
+ ]
+}

@@ -18,8 +18,21 @@ LIB = ROOT.parent / 'poe2-translators'          # 翻译器库
 STORE = LIB / 'store'                           # 数据真源目录
 OUT = ROOT / 'out'
 
-sys.path.insert(0, str(LIB))
-from adapters._official import strip_tags  # noqa: E402
+# 开源自包含形态（GitHub Pages 建页）：仓内 data/ 是数据真源快照，外部真源优先。
+# 两处数据内容一致（sync_data.py 维护），真源在 poe2-translators/store。
+if not (STORE / 'MANIFEST.json').is_file():
+    STORE = ROOT / 'data'
+
+import re
+
+_TAG = re.compile(r"\[([^\]|]*)\|([^\]]*)\]")  # [内部标识|显示文字] -> 显示文字
+_BRACKET = re.compile(r"\[([^\]]*)\]")  # 余下的 [文字] -> 文字
+
+
+def strip_tags(text):
+    """去掉 poe2db 文本里的方括号标记（自 adapters/_official.py 收编，逻辑同源）。"""
+    text = _TAG.sub(r"\2", text)
+    return _BRACKET.sub(r"\1", text)
 
 # 每页一份小配置：树是哪棵、装哪些模块、标题
 PAGES = {
