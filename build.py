@@ -45,7 +45,8 @@ PAGES = {
         'tree': 'passive',
         'algorithms': ['order-valid', 'tree-grow', 'tree-grow-weighted', 'order-transition', 'archive-format'],
         'sources': ['bd-source-canonical', 'bd-source-maxroll'],
-        'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive', 'presets', 'onboarding', 'picked-panel'],
+        # presets（示例BD 下拉）0103 用户令摘除：规划模式已覆盖其场景，机制与 presets/ 数据保留给将来「预设库」
+        'modules': ['passive-page', 'viewer', 'marks', 'picked', 'bd-refund', 'bd-layers', 'attrs', 'seqpanel', 'search', 'class-switch', 'ascendancy', 'detail', 'flyto', 'transition', 'archive', 'onboarding', 'picked-panel'],
         'protocol': 'bdmap-open',
         'hint': '滚轮缩放 · 拖动平移 · 单击切换已点标记（详情看鼠标悬停提示） · 回车搜索',
     },
