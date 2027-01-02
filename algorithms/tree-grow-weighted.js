@@ -78,24 +78,33 @@ TreeAlgos.growWeighted = function (pickedSet, rootOf, adj, wfn, opts) {
       }
     }
   }
-  // outOrder＝规划点击顺序：从各簇起点沿最终路线做 DFS 的访问序。行走顺序与图上一路点过去一致，
-  // 靠近起点的必选点自然排前面；必选点与过渡点都在序里（过渡点也是要点的，只是不单独标色）。
+  // outOrder＝规划点击顺序（0103 用户令二轮修正）：行走贪心——从起点出发，每轮走向「最近的未访问必选点」，
+  // 沿途经过的过渡点依次记录（也是要点的）。近的新必选点即时排进前面，全树每次改动重算。
   if (opts.outOrder) {
     const routeAdj = {};
     for (const e of edges) { const [a, b] = e.split('|'); (routeAdj[a] = routeAdj[a] || []).push(b); }
     const skip = opts.skipInOrder || new Set();
-    const seen = new Set(skip);
     const order = [];
-    const roots = [...new Set([...pickedSet].map(id => rootOf(id)).filter(r => r !== null && r !== undefined))];
-    const stack = [];
-    for (const r of roots) for (const y of (routeAdj[r] || [])) if (!seen.has(y)) stack.push(y);
-    while (stack.length) {
-      const x = stack.pop();
-      if (seen.has(x)) continue;
-      seen.add(x);
-      if (!skip.has(x)) order.push(x);
-      const nb = routeAdj[x] || [];
-      for (let i = nb.length - 1; i >= 0; i--) if (!seen.has(nb[i])) stack.push(nb[i]);
+    const done = new Set(skip);                         // 起点 anchor 等不占号
+    let frontier = [...done];                           // 当前位置（起点；走过的地方都算可达出发点）
+    const rest = new Set(pickedSet);
+    while (rest.size) {
+      // 从已走到的位置多源 BFS，找最近的未访问必选点
+      const prev = {}, q = [...frontier], seen = new Set(frontier);
+      let hit = null;
+      for (let i = 0; i < q.length && !hit; i++) {
+        const x = q[i];
+        for (const y of (routeAdj[x] || [])) {
+          if (seen.has(y)) continue;
+          seen.add(y); prev[y] = x; q.push(y);
+          if (rest.has(y)) { hit = y; break; }
+        }
+      }
+      if (!hit) break;                                  // 剩余必选点不可达（孤岛），放弃
+      const chain = [hit]; let z = hit;
+      while (!seen.has(z) || frontier.includes(z)) { const p = prev[z]; if (p === undefined) break; chain.push(p); z = p; }
+      for (const x of chain.reverse()) if (!skip.has(x) && !order.includes(x)) order.push(x);
+      rest.delete(hit); frontier.push(hit);
     }
     opts.outOrder.length = 0;
     opts.outOrder.push(...order);
