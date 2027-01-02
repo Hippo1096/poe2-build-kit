@@ -302,13 +302,16 @@ def passive_payload(tree, builds):
     # 'classIcons'（类名 → dataURI）给 viewer 盖在职业入口菱形上；入口 6 个位置 12 个职业两两共用，显示哪个由 class-switch 的当前职业决定。
     import base64
     import io
-    from PIL import Image
     class_icons = {}
-    for illo in sorted((ROOT / 'assets' / 'class-illustrations').glob('*.dds')):
-        img = Image.open(illo).convert('RGBA').resize((256, 256), Image.LANCZOS)
-        buf = io.BytesIO()
-        img.save(buf, 'PNG', optimize=True)
-        class_icons[illo.stem] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+    try:
+        from PIL import Image
+        for illo in sorted((ROOT / 'assets' / 'class-illustrations').glob('*.dds')):
+            img = Image.open(illo).convert('RGBA').resize((256, 256), Image.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, 'PNG', optimize=True)
+            class_icons[illo.stem] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+    except ImportError:
+        pass    # 构建环境没有 Pillow（如 EdgeOne）：页面退回无插画形态，其余功能不受影响
     # 初始视图按主树的范围算（升华在主树中间的洞里，不出这个范围）
     xs = [n['x'] for n in nodes.values()]
     ys = [n['y'] for n in nodes.values()]
