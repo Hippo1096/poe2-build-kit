@@ -8,20 +8,21 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：active、menuToggle
- * 需要：viewer（byId、adj、startIds、applyView、edgeEls）；picked（recomputePickedPath）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；class-switch（cls、asc）
+ * 需要：viewer（byId、adj、startIds、applyView、edgeEls）；picked（recomputePickedPath）；marks（addExtraSource、renderOverlays）；page（pickedPathWeighted、weightedOrder、tree）；bd-layers（hideLayers、restoreLayers）；class-switch（cls、asc）
  * 监听：node:click
  * 发：node:select
  */
 Trees.module({
   name: 'picked-panel',
   gives: ['active', 'menuToggle'],
-  inject: { viewer: ['byId', 'adj', 'startIds', 'applyView', 'edgeEls'], picked: ['recomputePickedPath'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'class-switch': ['cls', 'asc'] },
+  inject: { viewer: ['byId', 'adj', 'startIds', 'applyView', 'edgeEls'], picked: ['recomputePickedPath'], marks: ['addExtraSource', 'renderOverlays'], page: ['pickedPathWeighted', 'weightedOrder', 'tree'], 'bd-layers': ['hideLayers', 'restoreLayers'], 'class-switch': ['cls', 'asc'] },
   listens: ['node:click'],
   emits: ['node:select'],
 }, function (ctx) {
   const me = {};
   const KEY_PLAN = ctx.page.tree.key + '_plan_v1';
   let planning = false;
+  let savedLayers = null;
   let planSet = new Set();
   let planOrder = [];
 
@@ -90,6 +91,8 @@ Trees.module({
     document.body.classList.add('planning');          // CSS 按标记隐藏 BD/记录控件与绿点
     // 记录路线与底图共用同一批连线元素：进入规划先摘掉记录路线类，免得底图线被误藏；退出时重画回来
     for (const e of ctx.viewer.edgeEls) e.classList.remove('picked');
+    // BD 档位显示一并隐藏（通路/序号/光晕都是 BD 的，会跟规划混淆）；退出恢复原样
+    ctx['bd-layers'].hideLayers();
     btn.textContent = '☰规划中…';
     box.style.display = '';
     recompute(); render();
@@ -99,6 +102,7 @@ Trees.module({
     me.active = false;
     document.body.classList.remove('planning');
     for (const e of ctx.viewer.edgeEls) e.classList.remove('planedge');   // 摘掉规划连线
+    ctx['bd-layers'].restoreLayers();
     if (ctx.picked) ctx.picked.recomputePickedPath();                     // 记录路线重画回底图
     btn.textContent = '☰规划BD';
     box.style.display = 'none';

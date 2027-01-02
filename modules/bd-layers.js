@@ -9,14 +9,14 @@
  * 属性小点建议（1213，项目 121303）：档位带的 attrs 记在 LATTRS（档位键 → {default, pick}），由 attrs 模块按「正在看的那一档」显示；这里只记、换档后通知它重画。
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
- * 提供：refund、RAW、SEQS、SEQPOS、LNAMES、LCOLOR、LAYERS、LCLASS、LASC、ASCPTS、ASCSEQ、ASCPOS、ASCSTART、BASE、LATTRS、campKey、curLayer、visibleLayers、inL、staleNote、rebuildBD、renumber、refresh、layerInfoOf、buildChips、syncMarks、setCurLayer
+ * 提供：refund、RAW、SEQS、SEQPOS、LNAMES、LCOLOR、LAYERS、LCLASS、LASC、ASCPTS、ASCSEQ、ASCPOS、ASCSTART、BASE、LATTRS、campKey、curLayer、visibleLayers、inL、staleNote、rebuildBD、renumber、refresh、layerInfoOf、buildChips、syncMarks、setCurLayer、hideLayers、restoreLayers
  * 需要：page（tree、pickedPath、ascStart、ascGroup）；viewer（byId、adj、startIds、edgeEls、clear、applyView、setIsoKeep）；picked（picked）；marks（setSources、renderOverlays）；bd-refund（optional）；attrs（optional）；search（optional）；seqpanel（optional）；class-switch（optional）；ascendancy（optional）
  * 监听：picked:change
  * 发：layer:change
  */
 Trees.module({
   name: 'bd-layers',
-  gives: ['refund', 'RAW', 'SEQS', 'SEQPOS', 'LNAMES', 'LCOLOR', 'LAYERS', 'LCLASS', 'LASC', 'LATTRS', 'ASCPTS', 'ASCSEQ', 'ASCPOS', 'ASCSTART', 'BASE', 'LATTRS', 'campKey', 'curLayer', 'visibleLayers', 'inL', 'staleNote', 'rebuildBD', 'renumber', 'refresh', 'layerInfoOf', 'buildChips', 'syncMarks', 'setCurLayer'],
+  gives: ['refund', 'RAW', 'SEQS', 'SEQPOS', 'LNAMES', 'LCOLOR', 'LAYERS', 'LCLASS', 'LASC', 'LATTRS', 'ASCPTS', 'ASCSEQ', 'ASCPOS', 'ASCSTART', 'BASE', 'campKey', 'curLayer', 'visibleLayers', 'inL', 'staleNote', 'rebuildBD', 'renumber', 'refresh', 'layerInfoOf', 'buildChips', 'syncMarks', 'setCurLayer', 'hideLayers', 'restoreLayers'],
   inject: { page: ['tree', 'pickedPath', 'ascStart', 'ascGroup'], viewer:['byId', 'adj', 'startIds', 'edgeEls', 'clear', 'applyView', 'setIsoKeep'], picked: ['picked'], marks: ['setSources', 'renderOverlays'], 'bd-refund': 'optional', search: 'optional', seqpanel: 'optional', 'class-switch': 'optional', 'ascendancy': 'optional', attrs: 'optional' },
   listens: ['picked:change'],
   emits: ['layer:change'],
@@ -39,6 +39,20 @@ Trees.module({
   const ascOf = id => (isTalent(id) && D.nodes[id].asc) || null;   // 是升华点就给出它的升华英文名
   const ascNames = new Set(Object.values(D.nodes).map(n => n.asc).filter(Boolean));   // 这棵树上有的升华
   me.BASE = new Set(); me.campKey = null; me.curLayer = null; me.visibleLayers = new Set();
+  // 档位显示的隐藏/恢复（picked-panel 规划模式用）：隐藏时记住点亮了哪些，恢复时原样点回
+  let savedVis = null;                                  // hideLayers 暂存的点亮档
+  me.hideLayers = function () {
+    savedVis = [...me.visibleLayers];
+    me.visibleLayers.clear(); me.curLayer = null; me.syncMarks();
+  };
+  me.restoreLayers = function () {
+    if (!savedVis) return;
+    savedVis.forEach(k => me.visibleLayers.add(k));
+    localStorage.setItem(ctx.page.tree.key + '_layers_v1', JSON.stringify([...me.visibleLayers]));
+    me.curLayer = savedVis[0] || null;
+    savedVis = null;
+    me.syncMarks();
+  };
   // 光晕、虚线环、徽章由 marks 模块画；本模块只在重画前把「点亮了哪些档」登记上去
   me.rebuildBD = function (profiles, opts) {
     me.refund = null;
@@ -63,12 +77,7 @@ Trees.module({
       if (!hist.length) {                             // 点法顺序缺失：拿 alt 当终态集合，走算法
         hist = (p.alt || []).map(String).filter(id => !ascOf(id)); algo = true;
       }
-      if (!hist.length) return;
-      const hub = hubs.find(h => (adj[h] || []).some(x => hist.includes(x)));
-      const seq = algo ? TreeAlgos.computeOrderAlgo(hist, hub || hist[0], adj, D.nodes) : TreeAlgos.validOrder(hist, ground, hubs, adj);
-      me.RAW[k] = seq; me.LAYERS[k] = hist.slice();
-      me.LNAMES[k] = (CN_PROFILE[p.name] || p.name || ('BD' + (i + 1))) + (algo ? ' ⚙算法' : '');
-      me.LCOLOR[k] = PALETTE[i % PALETTE.length];
+      // 职业/升华上下文先落（不依赖路线）：空档位也带着上下文（0103 用户令「从零开始」＝只定职业/升华/起点，不预点节点）
       if (p.class) me.LCLASS[k] = p.class;
       if (p.attrs && typeof p.attrs === 'object') me.LATTRS[k] = p.attrs;
       // 升华：职业写成编号（Maxroll）或英文名都认；这棵树上没有的升华不当它写过。
@@ -80,6 +89,17 @@ Trees.module({
         const st = ctx.page.ascStart(raw);
         if (ascNames.has(nm)) { me.LASC[k] = raw; if (st) me.ASCSTART[k] = st; }
       }
+      if (!hist.length) {                             // 空档位合法：零路线（规划面板从它开始勾必选点）
+        me.RAW[k] = []; me.LAYERS[k] = [];
+        me.LNAMES[k] = (CN_PROFILE[p.name] || p.name || ('BD' + (i + 1)));
+        me.LCOLOR[k] = PALETTE[i % PALETTE.length];
+        return;
+      }
+      const hub = hubs.find(h => (adj[h] || []).some(x => hist.includes(x)));
+      const seq = algo ? TreeAlgos.computeOrderAlgo(hist, hub || hist[0], adj, D.nodes) : TreeAlgos.validOrder(hist, ground, hubs, adj);
+      me.RAW[k] = seq; me.LAYERS[k] = hist.slice();
+      me.LNAMES[k] = (CN_PROFILE[p.name] || p.name || ('BD' + (i + 1))) + (algo ? ' ⚙算法' : '');
+      me.LCOLOR[k] = PALETTE[i % PALETTE.length];
       hist.forEach(id => (me.inL[id] = me.inL[id] || []).push(k));
       const ascIds = (p.order || []).filter(id => ascOf(id));
       if (ascIds.length) { me.ASCPTS[k] = ascIds; ascIds.forEach(id => (me.inL[id] = me.inL[id] || []).push(k)); }

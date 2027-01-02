@@ -6,17 +6,17 @@
  *
  * [BLUEPRINT-MODULE] 自述（与下面清单的一致性由 tests/audit.js 核对；改一处必须同时改另一处）
  * 提供：onboardMenu
- * 需要：page（classAsc）；archive（loadBdText）；viewer（adj）
- * 说明：bd-layers 会丢弃空 history 的档，所以「从零开始」档带 1 个职业起点的邻居点作起手。
+ * 需要：page（classAsc）；archive（loadBdText）
+ * 说明：生成的是零路线档位（bd-layers 已支持），生成后定位高亮职业起点——不预点任何节点（0103 用户令）。
  * 监听：无
- * 发：无
+ * 发：node:select
  */
 Trees.module({
   name: 'onboarding',
   gives: ['onboardMenu'],
-  inject: { page: ['classAsc'], archive: ['loadBdText'], viewer: ['adj'] },
+  inject: { page: ['classAsc'], archive: ['loadBdText'] },
   listens: [],
-  emits: [],
+  emits: ['node:select'],
 }, function (ctx) {
   const me = {};
   const list = ctx.page.classAsc || [];
@@ -52,19 +52,18 @@ Trees.module({
   go.addEventListener('click', async () => {
     const c = list.find(x => x.name === cSel.value);
     if (!c) return;
-    // 起手点＝职业起点的第一个邻居（起点本身是 hub 不可点）；bd-layers 不收空档，带 1 点才有档位上下文
-    const sid = (ctx.data.starts || {})[c.name];
-    const first = sid ? (ctx.viewer.adj[sid] || [])[0] : undefined;
-    const history = first ? [first] : [];
     const bd = {
       name: `我的BD-${c.zh}`,
       class: c.name,
       ascendancy: aSel.value || undefined,
-      profiles: [{ name: '从零开始', passives: { variants: [{ name: 'v1', history }] } }],
+      profiles: [{ name: '从零开始', passives: { variants: [{ name: 'v1', history: [] }] } }],
     };
     try {
       await ctx.archive.loadBdText(JSON.stringify(bd));
       box.style.display = 'none';
+      // 高亮并定位到本职业的通路起点：从这里开始规划
+      const sid = (ctx.data.starts || {})[c.name];
+      if (sid) ctx.emit('node:select', { id: sid });
     } catch (e) {
       alert(`新建 BD 失败：${e.message}`);
     }
