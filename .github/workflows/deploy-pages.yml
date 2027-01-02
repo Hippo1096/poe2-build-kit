@@ -30,7 +30,9 @@ jobs:
 
       # 仓库即精简包，克隆后直接建页
       - name: Build pages
-        run: python build.py
+        run: |
+          pip install pillow
+          python build.py
 
       # 只发布两棵树的页面（自包含单文件）；个人导出目录不发布
       - name: Stage site
